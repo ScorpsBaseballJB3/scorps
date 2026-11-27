@@ -214,7 +214,6 @@ details.sec{background:#050407;border-color:#262033}
     </div>
   </header>
   <div class="tip" id="tip" hidden><b>Save this page like an app.</b> iPhone: tap Share, then Add to Home Screen. Android: tap ⋮, then Add to Home screen. <button id="tipx" aria-label="Dismiss">Got it</button></div>
-  <section class="focus" id="focus"></section>
   <button class="gbtn" id="gopen">Drill guide</button>
   <div class="count"><div><div class="l">HS practice</div><div class="s">Pitchers and catchers · Mar 8</div></div><div style="text-align:right"><div class="n" id="cd">0</div><div class="l">days</div></div></div>
 
@@ -440,7 +439,7 @@ function pensSec(){const el=$("pens");if(D.catcher){el.hidden=true;return}
   if(!L.length){el.innerHTML=`<h2>Your bullpens</h2><div class="empty">Your first bullpen is ${fmt(pd(D.firstpen))}. Coach charts every pitch. Your strike %, good misses, velo by pitch and where it's landing show up here.</div>`;return}
   const last=L[L.length-1];
   el.innerHTML=`<h2>Your bullpens</h2><div class="sub">Last bullpen · ${fmt(pd(last.d))}</div>${recapHTML(last.p)}<details class="sec" style="margin-top:6px"><summary>Progress</summary><div class="blk">${progressHTML(L)}</div></details>`}
-render();velo();team();guide();focusCard();pensSec();
+render();velo();team();guide();pensSec();
 try{if(!localStorage.getItem("scorps-tip"))$("tip").hidden=false}catch(e){$("tip").hidden=false}
 $("tipx").onclick=()=>{$("tip").hidden=true;try{localStorage.setItem("scorps-tip","1")}catch(e){}};
 </script>
