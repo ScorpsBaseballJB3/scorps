@@ -439,7 +439,10 @@ function pensSec(){const el=$("pens");if(D.catcher){el.hidden=true;return}
   if(!L.length){el.innerHTML=`<h2>Your bullpens</h2><div class="empty">Your first bullpen is ${fmt(pd(D.firstpen))}. Coach charts every pitch. Your strike %, good misses, velo by pitch and where it's landing show up here.</div>`;return}
   const last=L[L.length-1];
   el.innerHTML=`<h2>Your bullpens</h2><div class="sub">Last bullpen · ${fmt(pd(last.d))}</div>${recapHTML(last.p)}<details class="sec" style="margin-top:6px"><summary>Progress</summary><div class="blk">${progressHTML(L)}</div></details>`}
-render();velo();team();guide();pensSec();
+function popIntent(){try{const n=new Date(),iso=n.getFullYear()+"-"+String(n.getMonth()+1).padStart(2,"0")+"-"+String(n.getDate()).padStart(2,"0");
+  let dy=null;D.weeks.forEach(w=>w.days.forEach(x=>{if(x.d===iso)dy=x}));if(!dy||!dy.group||store.get("intent|"+iso))return;store.set("intent|"+iso,true);
+  modal(`<div class="mh sm">Intent matters</div><p>Every throw today has a <b>percentage</b>. Hit that number, not more.</p><p>Throwing harder than your % doesn't make you better. It just wears your arm out and throws off what we're building.</p><p><b>Smooth. In control. On purpose.</b></p><button class="later" type="button">Got it</button>`)}catch(e){}}
+render();velo();team();guide();pensSec();popIntent();
 try{if(!localStorage.getItem("scorps-tip"))$("tip").hidden=false}catch(e){$("tip").hidden=false}
 $("tipx").onclick=()=>{$("tip").hidden=true;try{localStorage.setItem("scorps-tip","1")}catch(e){}};
 </script>
