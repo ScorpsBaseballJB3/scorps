@@ -290,7 +290,7 @@ function render(){
   const days = PLAN.filter(([d])=>WEEKIDX(d)===wk);
   document.getElementById("days").innerHTML = days.map(([d,ty])=>{
     const dt = parse(d);
-    return `<button class="d${d===todayIso?" today":""}${dayDone(d,ty)?" done":""}" style="--c:${C[ty]}" aria-pressed="${d===sel}" data-d="${d}"><div class="dw">${DOW[dt.getDay()]}</div><div class="dn">${dt.getDate()}</div><div class="dt">${NAMES[ty].split(" ")[0]}</div></button>`;
+    return `<button class="d${d===todayIso?" today":""}${dayDone(d,ty)?" done":""}" style="--c:${C[ty]}" aria-pressed="${d===sel}" data-d="${d}"><div class="dw">${DOW[dt.getDay()]}</div><div class="dn">${dt.getDate()}</div><div class="dt">${(ty==="W"?"Pop":NAMES[ty].split(" ")[0])}</div></button>`;
   }).join("");
   renderDay();
 }
