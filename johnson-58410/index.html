@@ -20,7 +20,7 @@
 :root{
   --ink:#0c0a11;--panel:#16131e;--panel2:#1f1a2b;--line:#2d2640;--fg:#f2eff8;--muted:#a49eb5;--silver:#cfccd8;
   --scorp:#9b6ce0;--scorp-hi:#c3a2f5;--scorp-deep:#3a2363;
-  --t-heavy:#9b6ce0;--t-velo:#e0679b;--t-mod:#7aa7e8;--t-light:#4fc3b0;--t-arm:#d9a65b;--t-off:#5a556a;
+  --t-heavy:#9b6ce0;--t-velo:#e0679b;--t-sun:#a8916a;--t-mod:#7aa7e8;--t-light:#4fc3b0;--t-arm:#d9a65b;--t-off:#5a556a;
   --display:"Saira Condensed","Arial Narrow",Impact,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -100,6 +100,16 @@ details ul{margin:0 0 14px;padding-left:18px;color:var(--silver)}
 details li{margin:4px 0}
 .foot{text-align:center;color:var(--muted);font-size:13px}
 [hidden]{display:none!important}
+
+.armchk{display:flex;gap:8px;padding:12px 14px}
+.armchk button{flex:1;background:var(--ink);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:800 22px var(--display);padding:10px 0;cursor:pointer}
+.armchk button[aria-pressed=true]{background:var(--c,var(--scorp));border-color:var(--c,var(--scorp));color:var(--ink)}
+.warn{background:#3b1a24;border:1px solid #7a2d45;border-radius:12px;padding:10px 14px;color:#ffd5df;font-size:15px}
+.streak{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--t-arm);border-radius:14px;padding:10px 14px}
+.streak .n{font-family:var(--display);font-weight:800;font-size:36px;line-height:.9;color:var(--t-arm)}
+.streak .l{font-size:13px;color:var(--silver)}
+.cta{display:block;text-align:center;background:var(--scorp);color:#fff;text-decoration:none;border-radius:12px;padding:12px;font:800 20px var(--display);text-transform:uppercase;letter-spacing:.03em}
+.stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 </style>
 </head>
 <body>
@@ -109,21 +119,22 @@ details li{margin:4px 0}
     <div>
       <div class="brand">Scorps · Winter Break</div>
       <div class="pname">Davis Johnson</div>
-      <div class="sub">Catcher throwing program · Dec 15 – Jan 11</div>
+      <div class="sub">Catcher throwing + arm care · Dec 15 – Jan 11</div>
     </div>
   </header>
 
   <div class="chips">
+    <span class="chip"><b>Arm care</b> every day</span>
     <span class="chip"><b>4</b> throw days / week (3 in week 1)</span>
-    <span class="chip"><b>4</b> weeks</span>
-    <span class="chip"><b>Wed + Sat</b> hard days from week 2</span>
+    <span class="chip"><b>Wed + Sat</b> hard days</span>
   </div>
 
   <div class="count" id="count"></div>
+  <div class="streak" id="streak"></div>
 
   <div class="goals">
     <div class="goal"><div class="k">Pop time</div><div class="v">1.9<small>s hold it</small></div></div>
-    <div class="goal"><div class="k">Arm</div><div class="v">Back<small> to full</small></div></div>
+    <div class="goal"><div class="k">Week 4</div><div class="v">Peak<small> 100%</small></div></div>
   </div>
 
   <h2>Week</h2>
@@ -132,12 +143,12 @@ details li{margin:4px 0}
 
   <div class="days" id="days"></div>
   <div class="legend">
-    <span style="--c:var(--t-heavy)">Throwdowns (intent)</span>
-    <span style="--c:var(--t-velo)">Velo (intent)</span>
+    <span style="--c:var(--t-heavy)">Throwdowns (hard)</span>
+    <span style="--c:var(--t-velo)">All bases (hard)</span>
     <span style="--c:var(--t-mod)">Catch / long toss</span>
-    <span style="--c:var(--t-light)">Catcher light</span>
+    <span style="--c:var(--t-light)">Easy catcher</span>
     <span style="--c:var(--t-arm)">Arm care</span>
-    <span style="--c:var(--t-off)">Off</span>
+    <span style="--c:var(--t-sun)">Light arm care</span>
   </div>
 
   <div id="day"></div>
@@ -145,29 +156,21 @@ details li{margin:4px 0}
   <details>
     <summary>Rules</summary>
     <ul>
+      <li><b>Arm care every single day.</b> It's the most important part of this program.</li>
       <li>Wednesday and Saturday are the hard days. Never stack two hard days back to back. If you move a day, move the whole day.</li>
-      <li>Monday long toss is arc only, no pull-downs. Stop going farther when the throws stop carrying, not at a set number.</li>
-      <li>Intent days: every rep at full intent means full rest. Take 20–30 seconds between throwdowns.</li>
-      <li>Sore is fine. Sharp or pinching pain is not. Stop, skip to arm care and text Coach Brooks.</li>
+      <li><b>Arm check before you throw.</b> A 1 or 2 means do the light version and text Coach Brooks.</li>
+      <li><b>Earn the next step.</b> Only move up if you had no pain and normal soreness the next morning. If not, repeat last week's version of the day.</li>
+      <li>Sore is fine. Sharp or pinching pain is not. Stop, do arm care only, and text Coach Brooks.</li>
+      <li>Long toss: arc on the way out. Stop going farther when the throws stop carrying, not at a set number.</li>
       <li>Missed a day? Don't double up. Pick up where you are.</li>
-      <li>Once Notre Dame team throwing starts, their plan comes first. Use this one as the backup.</li>
+      <li>The day Notre Dame team throwing starts, follow their plan. Keep the daily arm care.</li>
+      <li><b>Arm check after you throw.</b> A 1 or 2 means text Coach Brooks, and your next throw day starts as the light version.</li>
     </ul>
   </details>
 
   <details>
-    <summary>Warm-up · every throw day</summary>
-    <ul>
-      <li>5 min jog / skips / dynamic stretch</li>
-      <li>Bands: ER + IR at 0° ×10 each, pull-aparts ×15</li>
-      <li>Plyo wall: reverse throws (2 lb) ×10, pivot picks (1 lb) ×10</li>
-      <li>Crouch transfers (1 lb): from your stance, catch it off the wall, transfer, throw ×10</li>
-      <li>Weeks 2–4 add (1 lb): replace-step throws from the crouch ×8, jab-step throws from the crouch ×8</li>
-    </ul>
-  </details>
-
-  <details>
-    <summary>Arm care · in-between days (~15 min)</summary>
-    <ul id="armlist"></ul>
+    <summary>Plyo wall warm-up · every throw day</summary>
+    <ul id="warmlist"></ul>
   </details>
 
   <div class="foot">Coach Brooks · Scorps · Tap a drill to check it off. Saves on this phone.</div>
@@ -175,151 +178,221 @@ details li{margin:4px 0}
 
 <script>
 const START = new Date(2026,11,15), END = new Date(2027,0,11);
-const C = {W:"var(--t-heavy)",S:"var(--t-velo)",A:"var(--t-mod)",B:"var(--t-light)",R:"var(--t-arm)",O:"var(--t-off)"};
-const NAMES = {W:"Throwdowns",S:"Velo",A:"Catch / long toss",B:"Catcher light",R:"Arm care",O:"Off"};
+const C = {W:"var(--t-heavy)",S:"var(--t-velo)",A:"var(--t-mod)",B:"var(--t-light)",R:"var(--t-arm)",L:"var(--t-sun)"};
+const NAMES = {W:"Throwdowns",S:"All bases",A:"Catch / long toss",B:"Easy catcher",R:"Arm care",L:"Light arm care"};
+const SHORT = {W:"Pop",S:"Bases",A:"Toss",B:"Easy",R:"Arm",L:"Light"};
 
-const ARM = [
-  ["Band ER at 0°","2×15","Elbow at your side, rotate out slow"],
+// ---------- Arm care ----------
+const ARM_FULL = [
+  ["Band ER at 0°","2×15","Elbow at your side, rotate out"],
+  ["Eccentric band ER","2×10","Out fast, 3 seconds back in"],
   ["Band IR at 0°","2×15",""],
-  ["Band ER at 90°","2×12","Elbow at shoulder height, 2 sec down"],
+  ["Band ER at 90°","2×12","Elbow at shoulder height, slow"],
+  ["90/90 holds","3×20 sec","Band, arm in throwing position, hold still"],
+  ["Prone Y's, T's, W's","2×10 each","No weight or 2 lb, thumbs up"],
+  ["Side-lying ER","2×12","3–5 lb dumbbell, 3 seconds down"],
   ["Band rows","2×15","Squeeze shoulder blades back"],
-  ["Band pull-aparts","2×15",""],
-  ["Prone Y's + T's","2×10 each","No weight or 2 lb, thumbs up"],
-  ["Side-lying ER","2×12","3–5 lb dumbbell, slow lowering"],
   ["Scap push-ups","2×12",""],
-  ["Wall slides","2×10",""],
-  ["Forearm: wrist curls, reverse curls, hammer rotations","2×12 each","Light dumbbell or hammer"]
+  ["Forearm: wrist curls, reverse curls, hammer rotations","2×12 each","Light dumbbell or hammer"],
+  ["T-spine open books","2×8 / side",""],
+  ["Hip 90/90 switches","2×8 / side","Catchers live in the squat"]
 ];
-document.getElementById("armlist").innerHTML = ARM.map(a=>`<li><b>${a[0]}</b> — ${a[1]}${a[2]?` · ${a[2]}`:""}</li>`).join("");
+const ARM_PRE = [
+  ["Band ER + IR at 0°","×12 each","Light"],
+  ["Band ER at 90°","×10",""],
+  ["90/90 holds","2×15 sec",""],
+  ["Band pull-aparts","×15",""],
+  ["Scap push-ups","×10",""],
+  ["T-spine open books","×6 / side",""]
+];
+const ARM_POST = [
+  ["Band ER + IR at 0°","×15 each","Very light, flush it out"],
+  ["Band pull-aparts","×15",""],
+  ["Doorway chest stretch","2×30 sec",""],
+  ["T-spine open books","×6 / side",""]
+];
+const ARM_LIGHT = [
+  ["Band ER + IR at 0°","×15 each","Light"],
+  ["Band pull-aparts","×15",""],
+  ["Wall slides","×10",""],
+  ["T-spine open books","×8 / side",""],
+  ["Hip 90/90 switches","×8 / side",""],
+  ["Easy walk","10–15 min","Optional"]
+];
+const WARM = [
+  ["Reverse throws (1 lb)","×10","Into the wall"],
+  ["Pivot picks (1 lb or 450 g)","×10",""],
+  ["Half-kneel throws (350 g)","×10","Throwing knee down, chest to the wall"],
+  ["Pop-up throws (350 g)","×8","From full stance: pop, align, throw. 60%"],
+  ["Knee throws (225 g)","×8","Easy, quick arm"]
+];
+document.getElementById("warmlist").innerHTML = WARM.map(a=>`<li><b>${a[0]}</b> — ${a[1]}${a[2]?` · ${a[2]}`:""}</li>`).join("");
 
-const WARM = [["Warm-up","15 min","Jog, bands, plyo wall (see Warm-up below)"]];
-const POST = [["Post-throw recovery","5 min","Band ER/IR ×15 light, pull-aparts ×15, easy stretch"]];
+// ---------- Throwing ----------
+const EASY = (catchN, kn, pu, pct) => ({items:[
+  ["Catch play 60–120 ft", catchN+" throws","Easy, quick catcher release"],
+  ["Knee throws (225 g)", "×"+kn, pct+", into the wall"],
+  ["Pop-up throws (350 g)", "×"+pu, pct+", from full stance"]],
+  alt:"Everything into a net or the plyo wall from 45–60 ft."});
 
-const LIGHT = {items:[["Catch play 60–90 ft","25 throws","Easy"],["Receiving reps","25","Partner or short-hop off a wall"],["Blocking","3×5","Glove down, chest over the ball"],["Transfers, no throw","3×10","Glove to hand as fast as you can"],["Footwork shadows to 2B","2×8","Full pop footwork, no ball"]],
-  alt:"Receiving + blocking off a wall, transfers and shadows the same. Throw 25 easy into a net from 45 ft."};
 const WEEKS = [
- {name:"Re-entry", dates:"Dec 15–20", sum:"Easing back in. 3 short catch days, no throwdowns, no long toss, no weighted balls. Distance builds a little each day: 90 ft, then 120 ft by Saturday. Nothing past 70%.",
+ {name:"Re-entry", dates:"Dec 15–20", sum:"Easing back in. 3 short throw days. No throwdowns, no long toss, nothing past 70%. Distance builds a little each day: 90 ft Wednesday, 120 ft by Saturday.",
   byDate:{
-   "2026-12-16":{items:[["Catch play building to 90 ft","~30 throws","Start at 30 ft. Back up only when it feels easy. 60% max."],["Footwork shadows to 2B","2×6","No ball"]],
-     alt:"Net: 30 easy throws from 30 → 60 ft."},
-   "2026-12-19":{items:[["Catch play building to 120 ft","~35 throws","Arc, 60–70%. Stop early if it doesn't feel good."],["Short transfer throws","6","Catch, transfer, throw 60 ft at 60%"]],
-     alt:"Net: 35 easy throws from 30 → 60 ft, plus 6 quick-feet throws at 60%."}},
-  B:{...LIGHT, items:[["Catch play 45–75 ft","20 throws","Easy"],...LIGHT.items.slice(1)]}},
- {name:"Build", dates:"Dec 21–27", sum:"Now 4 days a week. Monday long toss, Wednesday throwdowns, Thursday light, Saturday longer toss. First throwdowns, at 70%. Still no weighted balls. Christmas is off.",
-  A:{items:[["Long toss out to 150 ft","~35 throws","Arc only"],["Come back in easy","8 throws","70%"]],
-     alt:"Net: 30 throws from 60 ft at 60–70%."},
-  W:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","6 at 70%","First ones back. Clean footwork, no clock."],["Throws to 3B","3 at 70%",""]],
+   "2026-12-16":{items:[["Catch play building to 90 ft","~30 throws","Start at 30 ft. Back up only when it feels easy. 60% max."],["Quick-release throws at 60 ft","×10","Catcher release, 50%"]],
+     alt:"Net: 30 easy throws from 30 → 60 ft, then 10 quick-release throws at 50%."},
+   "2026-12-19":{items:[["Catch play building to 120 ft","~35 throws","Arc, 60–70%. Stop early if it doesn't feel good."],["Quick-release throws at 60 ft","×10","60%"]],
+     alt:"Net: 35 easy throws from 30 → 60 ft, then 10 quick-release throws at 60%."}},
+  B:{items:[["Catch play 45–75 ft","25 throws","Easy"],["Knee throws (225 g)","×8","50%, into the wall"],["Pop-up throws (350 g)","×8","50%, from full stance"]],
+     alt:"Everything into a net or the plyo wall from 45 ft."}},
+ {name:"Build", dates:"Dec 21–27", sum:"4 throw days now. Monday long toss, Wednesday first throwdowns at 70%, Thursday easy, Saturday all-bases day at 70–80%. Christmas is light arm care only.",
+  A:{items:[["Long toss out to 150 ft","~40 throws","Arc on the way out"],["Come back in easy","×10","70%"]],
+     alt:"Net: 35 throws from 60 ft at 60–70%."},
+  W:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","6 at 70%","First ones back. Clean footwork, no clock."]],
      alt:"Throwdowns from the crouch into a net 60+ ft away. Film from the side to check footwork."},
-  B:LIGHT,
-  S:{items:[["Long toss out to 180 ft","~40 throws","Arc out"],["Come back in on a line","8 throws","80%"]],
-     alt:"Net: 30 throws from 60 ft building to 80%."}},
- {name:"Build up", dates:"Dec 28 – Jan 3", sum:"Intent comes up to 85–90%. Throwdowns get timed. Saturday adds the first pull-downs and the first weighted balls.",
-  A:{items:[["Long toss out to 210 ft","~40 throws","Arc only"],["Come back in easy","8 throws","70%"]],
-     alt:"Net: 30 throws from 60 ft at 70–80%."},
-  W:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","10 at 85–90%","Time 3 of them"],["Throws to 3B","4",""]],
+  B:EASY(35,10,8,"60%"),
+  S:{items:[["Catch play to 120 ft","30 throws",""],["Plyos from the crouch: 450 g","×5 at 70%","Into the wall"],["Plyos from the crouch: 350 g","×5 at 75%",""],["Throws to 3B","×3 at 75%",""],["Back-picks to 1B","×3 at 75%",""]],
+     alt:"Plyos into the wall the same. Base throws into a net from the crouch, 60+ ft."}},
+ {name:"Build up", dates:"Dec 28 – Jan 3", sum:"Intent comes up to 85–90%. Throwdowns get timed. Saturday adds knee throws to 2B.",
+  A:{items:[["Long toss out to 180–210 ft","~45 throws","Arc on the way out"],["Come back in easy","×10","70%"]],
+     alt:"Net: 40 throws from 60 ft at 70%."},
+  W:{items:[["Catch play to 120 ft","35 throws",""],["Throwdowns to 2B","8 at 85–90%","Time 3 of them"]],
      alt:"Throwdowns into the net, filmed. Time mitt pop to release on a stopwatch app.", log:true},
-  B:LIGHT,
-  S:{items:[["Long toss out to max distance","~40 throws","As far as the arm wants with arc"],["Pull-downs coming in","8","85–90%, on a line, quick catcher shuffle"],["Weighted ball throws from the crouch: 6 oz","×6 at 85%","Replace footwork, into a net or to a partner"]],
-     alt:"Net: 30 throws building to 85%, then 6 oz ×6 from the crouch into the net."}},
- {name:"Full go", dates:"Jan 4–11", sum:"Back to school and the first 100% throws. Game-speed throwdowns Wednesday, pull-downs and radar Saturday. If Notre Dame's plan starts, switch to it.",
-  W:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","10 at 100%","Game speed. Time every one."],["Throws to 3B","4",""],["Back-picks to 1B","4",""]],
+  B:EASY(40,10,10,"60%"),
+  S:{items:[["Catch play to 120 ft","35 throws",""],["Plyos from the crouch: 450 g","×5 at 85%",""],["Plyos from the crouch: 350 g","×5 at 85–90%",""],["Throws to 3B","×3 at 85–90%",""],["Back-picks to 1B","×3 at 85–90%",""],["Knee throws to 2B","×2 at 85%",""]],
+     alt:"Plyos into the wall the same. Base throws into a net from the crouch.", log:true}},
+ {name:"Peak", dates:"Jan 4–11", sum:"Back to school and your hardest week: 100% throwdowns Wednesday, 95–100% all-bases day Saturday. The day Notre Dame throwing starts, switch to their plan.",
+  A:{items:[["Long toss out to max distance","~45 throws","As far as the arm wants with arc"],["Come back in easy","×10","70%"]],
+     alt:"Net: 40 throws from 60 ft at 70–80%."},
+  W:{items:[["Catch play to 120 ft","40 throws",""],["Throwdowns to 2B","10 at 100%","Game speed. Time every one. Full rest between."]],
      alt:"Throwdowns into the net, filmed and timed.", log:true},
-  B:LIGHT,
-  S:{items:[["Long toss out to max distance","~35 throws",""],["Pull-downs coming in","8","95–100%, quick catcher shuffle"],["Weighted throws from the crouch: 7 oz then 5 oz","×5 each","95%, replace footwork"],["Radar from the crouch","3","Log your best velo below"]],
-     alt:"Net: 25 throws building to 95%, then 7 oz and 5 oz from the crouch. Radar from the crouch into the net.", log:true}}
+  B:EASY(45,12,12,"60%"),
+  S:{items:[["Catch play to 120 ft","40 throws",""],["Plyos from the crouch: 450 g","×5 at 95–100%",""],["Plyos from the crouch: 350 g","×5 at 95–100%",""],["Throws to 3B","×4 at 100%",""],["Back-picks to 1B","×4 at 100%",""],["Knee throws to 2B","×2 at 95%",""]],
+     alt:"Plyos into the wall the same. Base throws into a net from the crouch, filmed.", log:true}}
 ];
 
-// Day types by date. A long toss, W throwdown intent, B catcher light, S velo intent, R arm care, O off.
+// A catch/long toss, W throwdowns, B easy catcher, S all bases, R full arm care, L light arm care
 const PLAN = [
- ["2026-12-15","R"],["2026-12-16","A"],["2026-12-17","B"],["2026-12-18","R"],["2026-12-19","A"],["2026-12-20","O"],
- ["2026-12-21","A"],["2026-12-22","R"],["2026-12-23","W"],["2026-12-24","B"],["2026-12-25","O"],["2026-12-26","S"],["2026-12-27","O"],
- ["2026-12-28","A"],["2026-12-29","R"],["2026-12-30","W"],["2026-12-31","B"],["2027-01-01","R"],["2027-01-02","S"],["2027-01-03","O"],
- ["2027-01-04","R"],["2027-01-05","B"],["2027-01-06","W"],["2027-01-07","B"],["2027-01-08","R"],["2027-01-09","S"],["2027-01-10","O"],["2027-01-11","R"]
+ ["2026-12-15","R"],["2026-12-16","A"],["2026-12-17","B"],["2026-12-18","R"],["2026-12-19","A"],["2026-12-20","L"],
+ ["2026-12-21","A"],["2026-12-22","R"],["2026-12-23","W"],["2026-12-24","B"],["2026-12-25","L"],["2026-12-26","S"],["2026-12-27","L"],
+ ["2026-12-28","A"],["2026-12-29","R"],["2026-12-30","W"],["2026-12-31","B"],["2027-01-01","R"],["2027-01-02","S"],["2027-01-03","L"],
+ ["2027-01-04","R"],["2027-01-05","A"],["2027-01-06","W"],["2027-01-07","B"],["2027-01-08","R"],["2027-01-09","S"],["2027-01-10","L"],["2027-01-11","R"]
 ];
 const WEEKIDX = d => d < "2026-12-21" ? 0 : d < "2026-12-28" ? 1 : d < "2027-01-04" ? 2 : 3;
+const THROW = t => "AWBS".includes(t);
 
 const store = {
-  get(k,d){try{const v=localStorage.getItem("dj_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
-  set(k,v){try{localStorage.setItem("dj_"+k,JSON.stringify(v))}catch(e){}}
+  get(k,d){try{const v=localStorage.getItem("dj2_"+k);return v==null?d:JSON.parse(v)}catch(e){return d}},
+  set(k,v){try{localStorage.setItem("dj2_"+k,JSON.stringify(v))}catch(e){}}
 };
-let checks = store.get("checks",{}), logs = store.get("logs",{});
+let checks = store.get("checks",{}), logs = store.get("logs",{}), feel = store.get("feel",{}), after = store.get("after",{});
 
 const iso = d => d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
 const parse = s => {const [y,m,d]=s.split("-").map(Number);return new Date(y,m-1,d)};
 const DOW = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
 const MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const todayIso = iso(new Date());
-
-function itemsFor(date,type){
-  const w = WEEKS[WEEKIDX(date)];
-  if(type==="R") return {items:ARM, alt:null};
-  if(type==="O") return {items:[], alt:null};
-  const t = (w.byDate&&w.byDate[date]) || w[type];
-  return {items:[...WARM,...t.items,...POST], alt:t.alt, log:t.log};
+const typeOf = d => (PLAN.find(p=>p[0]===d)||[])[1];
+function prevThrow(d){const i=PLAN.findIndex(p=>p[0]===d); for(let j=i-1;j>=0;j--) if(THROW(PLAN[j][1])) return PLAN[j][0]; return null}
+function lightWhy(d){
+  if(feel[d] && feel[d]<=2) return "before";
+  const p = prevThrow(d); if(p && after[p] && after[p]<=2 && !(feel[d]>=4)) return "after";
+  return null;
 }
-function dayDone(date,type){
-  const n = itemsFor(date,type).items.length; if(!n) return false;
-  const c = checks[date]||[]; return c.filter(Boolean).length>=n;
+
+function blocksFor(date){
+  const ty = typeOf(date); if(!ty) return [];
+  if(ty==="R") return [{id:"arm",title:"Arm care",meta:"~20 min",items:ARM_FULL,arm:true}];
+  if(ty==="L") return [{id:"arm",title:"Light arm care",meta:"~8 min",items:ARM_LIGHT,arm:true}];
+  const w = WEEKS[WEEKIDX(date)];
+  const light = !!lightWhy(date);
+  const t = light ? {items:[["Catch play 60–90 ft","20 throws","Easy. That's it today."]],alt:"20 easy throws into a net from 45 ft."}
+                  : ((w.byDate&&w.byDate[date]) || w[ty]);
+  return [
+    {id:"pre",title:"Arm care · before",meta:"~8 min",items:ARM_PRE,arm:true},
+    ...(light?[]:[{id:"warm",title:"Plyo wall warm-up",meta:"~8 min",items:WARM}]),
+    {id:"throw",title:light?"Light version":"Throwing",meta:"",items:t.items,alt:t.alt,log:!light&&t.log},
+    {id:"post",title:"Arm care · after",meta:"~5 min",items:ARM_POST,arm:true}
+  ];
+}
+const ck = (d,b) => ((checks[d]||{})[b]||[]);
+const blockDone = (d,b) => ck(d,b.id).filter(Boolean).length >= b.items.length;
+const armDone = d => blocksFor(d).filter(b=>b.arm).every(b=>blockDone(d,b));
+const dayDone = d => blocksFor(d).every(b=>blockDone(d,b));
+
+function streak(){
+  let n=0, d=parse(todayIso);
+  if(!armDone(iso(d))) d.setDate(d.getDate()-1);
+  while(iso(d)>="2026-12-15" && typeOf(iso(d)) && armDone(iso(d))){n++; d.setDate(d.getDate()-1)}
+  return n;
 }
 
 let wk, sel;
 function init(){
   const inRange = todayIso>="2026-12-15" && todayIso<="2027-01-11";
   sel = inRange ? todayIso : (todayIso<"2026-12-15" ? "2026-12-15" : "2027-01-11");
-  wk = WEEKIDX(sel);
-  renderCount(); render();
+  wk = WEEKIDX(sel); renderTop(); render();
 }
-function renderCount(){
-  const el = document.getElementById("count");
-  const t = parse(todayIso), ms = 86400000;
+function renderTop(){
+  const el = document.getElementById("count"), t = parse(todayIso), ms = 86400000;
   if(t < START){
     const n = Math.round((START - t)/ms);
     el.innerHTML = `<div><div class="n">${n}</div><div class="l">day${n===1?"":"s"} to start</div></div><div class="s">Day 1 is Tue, Dec 15. Until then, easy catch 2–3 times a week at 45–60 ft.</div>`;
   } else if(t <= END){
     const n = Math.round((t - START)/ms)+1;
-    const done = PLAN.filter(([d,ty])=>ty!=="O" && dayDone(d,ty)).length, total = PLAN.filter(p=>p[1]!=="O").length;
-    el.innerHTML = `<div><div class="n">Day ${n}</div><div class="l">of 28</div></div><div class="s">${done} of ${total} days checked off</div>`;
+    const done = PLAN.filter(([d])=>dayDone(d)).length;
+    el.innerHTML = `<div><div class="n">Day ${n}</div><div class="l">of 28</div></div><div class="s">${done} of 28 days fully checked off</div>`;
   } else {
-    el.innerHTML = `<div><div class="n">Done</div><div class="l">program complete</div></div><div class="s">Follow the Notre Dame plan from here.</div>`;
+    el.innerHTML = `<div><div class="n">Done</div><div class="l">program complete</div></div><div class="s">Follow Notre Dame's plan. Keep the daily arm care.</div>`;
   }
+  const s = streak();
+  document.getElementById("streak").innerHTML = `<div class="n">${s}</div><div class="l"><b style="color:var(--fg)">Arm care streak</b><br>${s?"days in a row. Don't break it.":"Check off today's arm care to start it."}</div>`;
 }
 function render(){
   const W = WEEKS[wk];
   document.getElementById("weeks").innerHTML = WEEKS.map((w,i)=>`<button class="wk" aria-pressed="${i===wk}" data-w="${i}"><div class="a">WK ${i+1}</div><div class="b">${w.name}</div></button>`).join("");
   document.getElementById("phase").innerHTML = `<div class="t">Week ${wk+1} · ${W.name}</div><p><b style="color:var(--fg)">${W.dates}.</b> ${W.sum}</p>`;
-  const days = PLAN.filter(([d])=>WEEKIDX(d)===wk);
-  document.getElementById("days").innerHTML = days.map(([d,ty])=>{
+  document.getElementById("days").innerHTML = PLAN.filter(([d])=>WEEKIDX(d)===wk).map(([d,ty])=>{
     const dt = parse(d);
-    return `<button class="d${d===todayIso?" today":""}${dayDone(d,ty)?" done":""}" style="--c:${C[ty]}" aria-pressed="${d===sel}" data-d="${d}"><div class="dw">${DOW[dt.getDay()]}</div><div class="dn">${dt.getDate()}</div><div class="dt">${(ty==="W"?"Pop":NAMES[ty].split(" ")[0])}</div></button>`;
+    return `<button class="d${d===todayIso?" today":""}${dayDone(d)?" done":""}" style="--c:${C[ty]}" aria-pressed="${d===sel}" data-d="${d}"><div class="dw">${DOW[dt.getDay()]}</div><div class="dn">${dt.getDate()}</div><div class="dt">${SHORT[ty]}</div></button>`;
   }).join("");
   renderDay();
 }
+function itemHTML(b,i,it,on){
+  return `<div class="item${on?" on":""}" data-b="${b}" data-i="${i}"><div class="box">${on?"✓":""}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline"><div class="what">${it[0]}</div><div class="dose">${it[1]}</div></div>${it[2]?`<div class="how">${it[2]}</div>`:""}</div></div>`;
+}
 function renderDay(){
-  const ty = (PLAN.find(p=>p[0]===sel)||[])[1];
-  const el = document.getElementById("day");
+  const ty = typeOf(sel), el = document.getElementById("day");
   if(!ty){el.innerHTML="";return}
   const dt = parse(sel), col = C[ty];
-  const {items,alt,log} = itemsFor(sel,ty);
-  const c = checks[sel]||[];
-  let h = `<div class="dayhead" style="--c:${col}"><div><span class="tag" style="--c:${col}">${NAMES[ty]}</span><div class="t" style="margin-top:6px">${DOW[dt.getDay()]} ${MON[dt.getMonth()]} ${dt.getDate()}</div></div><div class="dt2">Week ${WEEKIDX(sel)+1}</div></div>`;
-  if(ty==="O"){
-    h += `<div class="note" style="margin-top:12px">Off day. No throwing, no bands. Walk, stretch, rest.${sel==="2026-12-25"?" Merry Christmas.":""}</div>`;
-  } else {
-    if(sel==="2026-12-24") h += `<div class="note" style="margin-top:12px">Christmas Eve. Short and easy, then enjoy the night.</div>`;
-    if(sel==="2027-01-04") h += `<div class="note" style="margin-top:12px">Travel day. Get the arm care in whenever you can.</div>`;
-    const title = ty==="R" ? "Arm care" : "Today's work";
-    const meta = ty==="R" ? "~15 min" : `${items.length} steps`;
-    h += `<div class="block" style="margin-top:12px"><div class="bh"><div class="bt">${title}</div><div class="bm">${meta}</div></div>`;
-    h += items.map((it,i)=>`<div class="item${c[i]?" on":""}" data-i="${i}"><div class="box">${c[i]?"✓":""}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline"><div class="what">${it[0]}</div><div class="dose">${it[1]}</div></div>${it[2]?`<div class="how">${it[2]}</div>`:""}</div></div>`).join("");
-    if(alt) h += `<div class="alt"><b>No partner?</b> ${alt}</div>`;
+  let h = `<div class="dayhead" style="--c:${col}"><div><span class="tag" style="--c:${col}">${NAMES[ty]}</span><div class="t" style="margin-top:6px">${DOW[dt.getDay()]} ${MON[dt.getMonth()]} ${dt.getDate()}</div></div><div class="dt2">Week ${WEEKIDX(sel)+1}</div></div><div class="stack">`;
+  const notes = {"2026-12-15":"Welcome home. Arm care only today. Throwing starts tomorrow.","2026-12-24":"Christmas Eve. Short and easy, then enjoy the night.","2026-12-25":"Merry Christmas. Light arm care only.","2027-01-04":"Travel day. Get the arm care in whenever you can.","2027-01-11":"Last day. From here, follow Notre Dame's plan and keep the daily arm care."};
+  if(notes[sel]) h += `<div class="note">${notes[sel]}</div>`;
+  if(THROW(ty)){
+    const f = feel[sel]||0;
+    h += `<div class="block"><div class="bh"><div class="bt">Arm check · before</div><div class="bm">1 bad · 5 great</div></div><div class="armchk">${[1,2,3,4,5].map(n=>`<button data-feel="${n}" aria-pressed="${f===n}" style="--c:${n<=2?"#e0679b":"var(--t-light)"}">${n}</button>`).join("")}</div></div>`;
+    const why = lightWhy(sel);
+    if(why==="before") h += `<div class="warn"><b>Light version today.</b> No plyos, no hard throws. Arm care plus easy catch only. Text Coach Brooks how it feels.</div>`;
+    if(why==="after") h += `<div class="warn"><b>Light version today</b> because your arm was a 1 or 2 after last throw day. If it feels like a 4 or 5 now, tap it above to get the full day back.</div>`;
+  }
+  for(const b of blocksFor(sel)){
+    const c = ck(sel,b.id);
+    h += `<div class="block"><div class="bh"><div class="bt">${b.title}</div><div class="bm">${b.meta||b.items.length+" steps"}</div></div>`;
+    h += b.items.map((it,i)=>itemHTML(b.id,i,it,c[i])).join("");
+    if(b.alt) h += `<div class="alt"><b>No partner?</b> ${b.alt}</div>`;
     h += `</div>`;
-    if(log){
+    if(b.id==="post"){
+      const a = after[sel]||0;
+      h += `<div class="block"><div class="bh"><div class="bt">Arm check · after</div><div class="bm">1 bad · 5 great</div></div><div class="armchk">${[1,2,3,4,5].map(n=>`<button data-after="${n}" aria-pressed="${a===n}" style="--c:${n<=2?"#e0679b":"var(--t-light)"}">${n}</button>`).join("")}</div></div>`;
+      if(a && a<=2) h += `<div class="warn"><b>Text Coach Brooks tonight.</b> Your next throw day starts as the light version.</div>`;
+    }
+    if(b.log){
       const L = logs[sel]||{};
-      h += `<div class="block" style="margin-top:12px"><div class="bh"><div class="bt">Log it</div><div class="bm">Best of the day</div></div>
+      h += `<div class="block"><div class="bh"><div class="bt">Log it</div><div class="bm">Best of the day</div></div>
         <div class="log"><label>Pop time (s)<input inputmode="decimal" data-k="pop" value="${L.pop||""}" placeholder="1.90"></label><label>Velo (mph)<input inputmode="decimal" data-k="velo" value="${L.velo||""}" placeholder="mph"></label></div>
         <div class="hist">${histHTML()}</div></div>`;
     }
   }
+  h += `</div>`;
   el.innerHTML = h;
 }
 function histHTML(){
@@ -328,10 +401,13 @@ function histHTML(){
   return rows.map(d=>{const dt=parse(d);return `${MON[dt.getMonth()]} ${dt.getDate()}: <b>${logs[d].pop||"–"}</b> s · <b>${logs[d].velo||"–"}</b> mph`}).join("<br>");
 }
 document.addEventListener("click",e=>{
-  const w = e.target.closest(".wk"); if(w){wk=+w.dataset.w; sel=PLAN.find(p=>WEEKIDX(p[0])===wk && p[1]!=="O")[0]; render(); return}
+  const w = e.target.closest(".wk"); if(w){wk=+w.dataset.w; sel=PLAN.find(p=>WEEKIDX(p[0])===wk)[0]; render(); return}
   const d = e.target.closest(".d"); if(d){sel=d.dataset.d; render(); return}
+  const f = e.target.closest("[data-feel]"); if(f){const n=+f.dataset.feel; feel[sel]=feel[sel]===n?0:n; store.set("feel",feel); render(); renderTop(); return}
+  const a = e.target.closest("[data-after]"); if(a){const n=+a.dataset.after; after[sel]=after[sel]===n?0:n; store.set("after",after); render(); return}
   const it = e.target.closest(".item"); if(it){
-    const i=+it.dataset.i, c=checks[sel]||[]; c[i]=!c[i]; checks[sel]=c; store.set("checks",checks); render(); renderCount();
+    const b=it.dataset.b, i=+it.dataset.i;
+    checks[sel]=checks[sel]||{}; const c=checks[sel][b]||[]; c[i]=!c[i]; checks[sel][b]=c; store.set("checks",checks); render(); renderTop();
   }
 });
 document.addEventListener("change",e=>{
