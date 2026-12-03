@@ -20,7 +20,7 @@
 :root{
   --ink:#0c0a11;--panel:#16131e;--panel2:#1f1a2b;--line:#2d2640;--fg:#f2eff8;--muted:#a49eb5;--silver:#cfccd8;
   --scorp:#9b6ce0;--scorp-hi:#c3a2f5;--scorp-deep:#3a2363;
-  --t-heavy:#9b6ce0;--t-mod:#7aa7e8;--t-light:#4fc3b0;--t-arm:#d9a65b;--t-off:#5a556a;
+  --t-heavy:#9b6ce0;--t-velo:#e0679b;--t-mod:#7aa7e8;--t-light:#4fc3b0;--t-arm:#d9a65b;--t-off:#5a556a;
   --display:"Saira Condensed","Arial Narrow",Impact,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -114,9 +114,9 @@ details li{margin:4px 0}
   </header>
 
   <div class="chips">
-    <span class="chip"><b>3</b> throw days / week</span>
+    <span class="chip"><b>4</b> throw days / week (3 in week 1)</span>
     <span class="chip"><b>4</b> weeks</span>
-    <span class="chip">Arm care on in-between days</span>
+    <span class="chip"><b>Wed + Sat</b> intent days</span>
   </div>
 
   <div class="count" id="count"></div>
@@ -132,7 +132,8 @@ details li{margin:4px 0}
 
   <div class="days" id="days"></div>
   <div class="legend">
-    <span style="--c:var(--t-heavy)">Intent</span>
+    <span style="--c:var(--t-heavy)">Throwdowns (intent)</span>
+    <span style="--c:var(--t-velo)">Velo (intent)</span>
     <span style="--c:var(--t-mod)">Long toss</span>
     <span style="--c:var(--t-light)">Catcher light</span>
     <span style="--c:var(--t-arm)">Arm care</span>
@@ -144,8 +145,8 @@ details li{margin:4px 0}
   <details>
     <summary>Rules</summary>
     <ul>
-      <li>Keep at least one day between hard throw days. If you move a day, move the whole day.</li>
-      <li>Long toss: throw with arc on the way out. Stop going farther when the throws stop carrying, not at a set number.</li>
+      <li>Wednesday and Saturday are the hard days. Never stack two hard days back to back. If you move a day, move the whole day.</li>
+      <li>Monday long toss is arc only, no pull-downs. Stop going farther when the throws stop carrying, not at a set number.</li>
       <li>Intent days: every rep at full intent means full rest. Take 20–30 seconds between throwdowns.</li>
       <li>Sore is fine. Sharp or pinching pain is not. Stop, skip to arm care and text Coach Brooks.</li>
       <li>Missed a day? Don't double up. Pick up where you are.</li>
@@ -173,8 +174,8 @@ details li{margin:4px 0}
 
 <script>
 const START = new Date(2026,11,15), END = new Date(2027,0,11);
-const C = {C:"var(--t-heavy)",A:"var(--t-mod)",B:"var(--t-light)",R:"var(--t-arm)",O:"var(--t-off)"};
-const NAMES = {C:"Intent",A:"Long toss",B:"Catcher light",R:"Arm care",O:"Off"};
+const C = {W:"var(--t-heavy)",S:"var(--t-velo)",A:"var(--t-mod)",B:"var(--t-light)",R:"var(--t-arm)",O:"var(--t-off)"};
+const NAMES = {W:"Throwdowns",S:"Velo",A:"Long toss",B:"Catcher light",R:"Arm care",O:"Off"};
 
 const ARM = [
   ["Band ER at 0°","2×15","Elbow at your side, rotate out slow"],
@@ -194,42 +195,46 @@ const WARM = [["Warm-up","15 min","Jog, bands, plyo wall (see Warm-up below)"]];
 const POST = [["Post-throw recovery","5 min","Band ER/IR ×15 light, pull-aparts ×15, easy stretch"]];
 
 const WEEKS = [
- {name:"Re-load", dates:"Dec 15–20", sum:"Get the arm used to catcher volume again. Everything at 70–80%. No max throws yet.",
-  A:{items:[["Catch play out to 150 ft","~45 throws","Easy arc on the way out. Stop when it stops carrying."],["Come back in on a line","10 throws","Firm, 75–80%, back to 60 ft"]],
-     alt:"Throw into a net from 60 ft: 30 throws building 60% → 80%, then 10 knee throws."},
+ {name:"Re-load", dates:"Dec 15–20", sum:"3 throw days to get the arm used to catcher volume again. Wednesday and Saturday are the intent days, but this week they stay at 75–80%. No max throws yet.",
+  W:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","8 at 75%","From the crouch. Clean footwork, no clock."],["Throws to 3B","4 at 75%",""]],
+     alt:"Throwdowns from the crouch into a net 60+ ft away. Film from the side to check footwork."},
   B:{items:[["Catch play 90–120 ft","25 throws","Easy"],["Receiving reps","25","Partner or short-hop off a wall"],["Blocking","3×5","Glove down, chest over the ball"],["Transfers, no throw","3×10","Glove to hand as fast as you can"],["Footwork shadows to 2B","2×8","Full pop, no ball"]],
      alt:"Receiving + blocking off a wall, transfers and shadows the same. Throw 25 easy into a net from 45 ft."},
-  C:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","8 at 75%","From the crouch. Clean footwork, no clock."],["Throws to 3B","4 at 75%",""]],
-     alt:"Throwdowns from the crouch into a net 60+ ft away. Film from the side to check footwork."}},
- {name:"Build", dates:"Dec 21–27", sum:"Distance goes up, intent goes up to 85–90%, and weighted balls start. Christmas is off. Thursday's light day moves to Wednesday.",
-  A:{items:[["Catch play out to 200 ft","~50 throws","Arc out, stop when it stops carrying"],["Pull-downs coming in","12 throws","85%, on a line"]],
-     alt:"Net: 30 throws from 60 ft building to 85%, then 6 oz ball ×8 at 80% into the net."},
+  S:{items:[["Catch play out to 150 ft","~40 throws","Easy arc on the way out. Stop when it stops carrying."],["Come back in on a line","10 throws","Firm, 80%, back to 60 ft"]],
+     alt:"Net: 30 throws from 60 ft building 60% → 80%."}},
+ {name:"Build", dates:"Dec 21–27", sum:"Now 4 days a week. Monday long toss, Wednesday throwdowns, Thursday light, Saturday velo. Intent goes up to 85–90% and weighted balls start. Christmas is off.",
+  A:{items:[["Long toss out to 180 ft","~40 throws","Arc only. No pull-downs today."],["Come back in easy","8 throws","70%"]],
+     alt:"Net: 30 throws from 60 ft at 70–80%."},
+  W:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","10 at 85–90%","Time 3 of them"],["Throws to 3B","4",""]],
+     alt:"Throwdowns into the net, filmed. Time mitt pop to release on a stopwatch app.", log:true},
   B:{items:[["Catch play 90–120 ft","25 throws",""],["Receiving reps","25",""],["Blocking","3×5",""],["Transfers, no throw","3×10",""],["Quick-feet short throws","6","Footwork + transfer, throw 60 ft at 60%"]],
      alt:"Same, into a net from 45–60 ft."},
-  C:{items:[["Catch play to 150 ft","30 throws",""],["Weighted ball crow-hops: 6 oz","×6 at 85%","Into a net or to a partner"],["Throwdowns to 2B","10 at 85–90%","Time 3 of them"],["Throws to 3B","4",""]],
-     alt:"Weighted balls into the net. Throwdowns into the net, film them and time from mitt pop to release on a stopwatch app."}},
- {name:"Intent", dates:"Dec 28 – Jan 3", sum:"Full-intent week. Long toss at max distance, pull-downs, game-speed throwdowns. Time and radar everything on Saturday.",
-  A:{items:[["Catch play out to max distance","~55 throws","As far as the arm wants with arc (240 ft+)"],["Pull-downs coming in","10–12","95–100%, on a line"]],
-     alt:"Net: 30 throws building to 95%, then 6 oz ×6 and 5 oz ×6 crow-hops at full intent."},
+  S:{items:[["Long toss out to 200 ft","~40 throws","Arc out"],["Pull-downs coming in","10","85%, on a line"],["Weighted ball crow-hops: 6 oz","×6 at 85%","Into a net or to a partner"]],
+     alt:"Net: 30 throws building to 85%, then 6 oz ×6 crow-hops into the net.", log:true}},
+ {name:"Intent", dates:"Dec 28 – Jan 3", sum:"Full-intent week. Wednesday is game-speed throwdowns, timed. Saturday is max long toss, pull-downs and weighted balls, radared.",
+  A:{items:[["Long toss out to max distance","~45 throws","Arc only. As far as the arm wants (240 ft+)."],["Come back in easy","8 throws","70%"]],
+     alt:"Net: 30 throws from 60 ft at 75–85%."},
+  W:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","12 at 100%","Game speed. Time every one."],["Throws to 3B","4",""],["Back-picks to 1B","4",""]],
+     alt:"Throwdowns into the net, filmed and timed.", log:true},
   B:{items:[["Catch play 90–120 ft","25 throws",""],["Receiving reps","25",""],["Blocking","3×5",""],["Transfers, no throw","3×10",""],["Quick-feet short throws","6",""]],
      alt:"Same, into a net from 45–60 ft."},
-  C:{items:[["Catch play to 150 ft","30 throws",""],["Weighted crow-hops: 7 oz then 5 oz","×6 each","95%"],["Throwdowns to 2B","12 at 100%","Game speed. Time every one."],["Radar from the crouch","3","Log your best velo below"],["Throws to 3B","4",""],["Back-picks to 1B","4",""]],
-     alt:"Throwdowns into the net, filmed and timed. Radar from the crouch into the net.", log:true}},
- {name:"Ready", dates:"Jan 4–11", sum:"Back to school. Less volume and the same intent so you show up sharp. If Notre Dame's plan starts, switch to it.",
-  A:{items:[["Catch play out to 200 ft","~40 throws",""],["Pull-downs coming in","8","90%"]],
-     alt:"Net: 25 throws building to 90%."},
+  S:{items:[["Long toss out to max distance","~40 throws",""],["Pull-downs coming in","10–12","95–100%"],["Weighted crow-hops: 7 oz then 5 oz","×6 each","95–100%"],["Radar from the crouch","3","Log your best velo below"]],
+     alt:"Net: 30 throws building to 95%, then 7 oz and 5 oz crow-hops at full intent. Radar from the crouch into the net.", log:true}},
+ {name:"Ready", dates:"Jan 4–11", sum:"Back to school. Still 4 days, but Monday's long toss becomes a light day so you show up sharp, not tired. If Notre Dame's plan starts, switch to it.",
+  W:{items:[["Catch play to 120 ft","25 throws",""],["Throwdowns to 2B","8 at 100%","Quality only. Time all of them."],["Throws to 3B","3",""]],
+     alt:"Throwdowns into the net, filmed and timed.", log:true},
   B:{items:[["Catch play 90–120 ft","20 throws",""],["Receiving reps","20",""],["Transfers, no throw","2×10",""],["Footwork shadows to 2B","2×6",""]],
      alt:"Same, into a net from 45 ft."},
-  C:{items:[["Catch play to 150 ft","25 throws",""],["Weighted crow-hops: 6 oz","×5 at 90%",""],["Throwdowns to 2B","8 at 100%","Quality only. Time all of them."],["Radar from the crouch","3","Log your best"]],
-     alt:"Throwdowns into the net, filmed and timed.", log:true}}
+  S:{items:[["Long toss out to 180 ft","~30 throws",""],["Pull-downs coming in","6","95%"],["Weighted crow-hops: 6 oz","×5 at 90%",""],["Radar from the crouch","3","Log your best"]],
+     alt:"Net: 25 throws building to 90%, then 6 oz ×5.", log:true}}
 ];
 
-// Day types by date (Mon→Sun). A long toss, B catcher light, C intent, R arm care, O off.
+// Day types by date. A long toss, W throwdown intent, B catcher light, S velo intent, R arm care, O off.
 const PLAN = [
- ["2026-12-15","A"],["2026-12-16","R"],["2026-12-17","B"],["2026-12-18","R"],["2026-12-19","C"],["2026-12-20","O"],
- ["2026-12-21","R"],["2026-12-22","A"],["2026-12-23","B"],["2026-12-24","R"],["2026-12-25","O"],["2026-12-26","C"],["2026-12-27","O"],
- ["2026-12-28","R"],["2026-12-29","A"],["2026-12-30","R"],["2026-12-31","B"],["2027-01-01","R"],["2027-01-02","C"],["2027-01-03","O"],
- ["2027-01-04","R"],["2027-01-05","A"],["2027-01-06","R"],["2027-01-07","B"],["2027-01-08","R"],["2027-01-09","C"],["2027-01-10","O"],["2027-01-11","R"]
+ ["2026-12-15","R"],["2026-12-16","W"],["2026-12-17","B"],["2026-12-18","R"],["2026-12-19","S"],["2026-12-20","O"],
+ ["2026-12-21","A"],["2026-12-22","R"],["2026-12-23","W"],["2026-12-24","B"],["2026-12-25","O"],["2026-12-26","S"],["2026-12-27","O"],
+ ["2026-12-28","A"],["2026-12-29","R"],["2026-12-30","W"],["2026-12-31","B"],["2027-01-01","R"],["2027-01-02","S"],["2027-01-03","O"],
+ ["2027-01-04","R"],["2027-01-05","B"],["2027-01-06","W"],["2027-01-07","B"],["2027-01-08","R"],["2027-01-09","S"],["2027-01-10","O"],["2027-01-11","R"]
 ];
 const WEEKIDX = d => d < "2026-12-21" ? 0 : d < "2026-12-28" ? 1 : d < "2027-01-04" ? 2 : 3;
 
@@ -300,7 +305,7 @@ function renderDay(){
   if(ty==="O"){
     h += `<div class="note" style="margin-top:12px">Off day. No throwing, no bands. Walk, stretch, rest.${sel==="2026-12-25"?" Merry Christmas.":""}</div>`;
   } else {
-    if(sel==="2026-12-23") h += `<div class="note" style="margin-top:12px">Catcher light day moved up from Thursday for Christmas Eve.</div>`;
+    if(sel==="2026-12-24") h += `<div class="note" style="margin-top:12px">Christmas Eve. Short and easy, then enjoy the night.</div>`;
     if(sel==="2027-01-04") h += `<div class="note" style="margin-top:12px">Travel day. Get the arm care in whenever you can.</div>`;
     const title = ty==="R" ? "Arm care" : "Today's work";
     const meta = ty==="R" ? "~15 min" : `${items.length} steps`;
