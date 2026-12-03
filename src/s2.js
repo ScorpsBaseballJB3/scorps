@@ -1,0 +1,130 @@
+/* Scorps page layer (Dec 2026): new drill block, 9-box, Showdown, bullpens Jan 6,
+   catcher Saturdays, Tesa option, numbered steps, auto-next, Top Dog badge. */
+(function(){
+if(typeof D==="undefined"||!D.weeks)return;
+window.SDLOG=(typeof LOG!=="undefined")?LOG:"";
+const START="2026-12-05",PENDAY="2027-01-06";
+const CATCH=new Set(["Campion","Sydney"]);
+const isC=CATCH.has(D.last);
+const PLAYER=D.first+" "+D.last;
+
+// ---------- how-tos (Start / Move / Finish)
+const G={
+ hk:{name:"Half-kneeling throws",g:"Plyos",how:"Start: throwing-side knee down, sideways to the wall, 7–9 ft away.\nMove: turn your chest to the wall.\nFinish: throw and finish over your front knee.",cues:"Chest leads, arm follows.",mis:"Arm-only throw, no turn.",chk:"Finished over the front knee?"},
+ f8:{name:"Figure-8s",g:"Plyos",how:"Start: square to the wall, 4 ft away, ball at your belly button.\nMove: draw a big sideways \"8\" in front of your chest, twice, loose arm like a jump rope.\nFinish: on the third loop, let it fly from your normal arm slot.",cues:"Loose, smooth loops.",mis:"Stiff arm or forcing the throw.",chk:"Did it feel effortless?"},
+ sbh:{name:"Step-behinds",g:"Plyos",how:"Start: sideways to the wall like on the mound, 10 ft away.\nMove: back foot steps behind your front foot (crossover), then front foot strides at the wall.\nFinish: throw as the front foot lands. Keep moving forward.",cues:"Never stop moving.",mis:"Stopping before you throw.",chk:"Momentum to the wall the whole time?"},
+ hlw:{name:"Hip-lead walk-ins",g:"Plyos",how:"Start: 15 ft from the wall, facing it.\nMove: walk 2 steps, turn sideways, lift your knee and push your front hip at the wall. Hand stays by your back pocket.\nFinish: land and throw. Hip first, arm last.",cues:"Hip first, hand back.",mis:"Arm and hip arrive together.",chk:"Front hip got there first?"},
+ nbox:{name:"9-box command",g:"Throwing",how:"Start: 50 ft from the 9-box, normal delivery.\nMove: pick a hole before every throw.\nFinish: hit it at 70–80%. Smooth, not max.",cues:"See the hole, then throw.",mis:"Throwing harder to hit it.",chk:"Same effort every throw?"},
+ kd:{name:"Knee-down throws",g:"Catcher plyos",how:"Start: throwing-side knee down, like you just blocked.\nMove: short arm path.\nFinish: quick release into the wall.",cues:"Short and quick.",mis:"Long, looping arm.",chk:"Quick release, firm throw?"},
+ ex:{name:"Exchange throws",g:"Catcher plyos",how:"Start: in your stance facing the wall.\nMove: catch a feed, glove to chest, transfer.\nFinish: throw in one motion.",cues:"Fast hands, not fast arm.",mis:"Reaching out to transfer.",chk:"Clean transfer every rep?"},
+ sb:{name:"Step-behind throws",g:"Catcher plyos",how:"Start: in your stance.\nMove: catch a feed, throwing-side foot steps behind your glove foot.\nFinish: stride and throw.",cues:"Back foot behind, hips closed.",mis:"Stepping in front.",chk:"Lined up before you threw?"},
+ saf:{name:"Squat-and-fire throws",g:"Plyos",how:"Start: in your squat, ball in your glove.\nMove: fake a receive, glove to chest, transfer.\nFinish: come up and throw.",cues:"Catch it, chest, throw.",mis:"Standing all the way up first.",chk:"Quick hands, smooth arm?"},
+ ofo:{name:"Outfield throws",g:"Throwing",how:"Start: 70–80 ft from the field net.\nMove: charge a rolled ball, field it, crow hop.\nFinish: throw on a line into the net. Build to 90%.",cues:"Crow hop through the throw.",mis:"Throwing flat-footed.",chk:"Low, on a line?"}
+};
+D.guide=D.guide||{};for(const k in G)if(!D.guide[k])D.guide[k]=G[k];
+
+// ---------- helpers
+const cnt=it=>it.r?it.r.reduce((a,x)=>a+(+x[0]||0),0):it.each?(it.sets||1)*(it.per||1)*it.each.length:0;
+const isPlyo=it=>!!(it.r||it.each);
+const BLOCKS=[["f8","sbh"],["sbh","hlw"],["hlw","f8"],["f8","sbh"],["sbh","hlw"]];
+function blockFor(d){return d<"2026-12-23"?0:d<"2027-01-13"?1:d<"2027-02-03"?2:d<"2027-02-24"?3:4}
+function cyc(n){n=Math.max(2,n);return D.nogray?[[n,"10"],[n*2,"8"]]:[[n,"10"],[n,"8"],[n,"5"]]}
+
+function transform(){
+  D.firstpen=isC&&D.last==="Campion"?D.firstpen:PENDAY;
+  const allDays=D.weeks.flatMap(w=>w.days);
+  let refP={wed:0,sat:0};
+  allDays.forEach((dy,idx)=>{
+    if(dy.d<START||!dy.group)return;
+    const wed=new Date(dy.d+"T12:00").getDay()===3, sat=!wed;
+    const blocks=dy.blocks||[];
+    // rebounders -> recovery
+    let reb=null;blocks.forEach(b=>{const i=b.items.findIndex(x=>/rebounder/i.test(x.n)||x.k==="reb");if(i>-1)reb=b.items.splice(i,1)[0]});
+    const rec=blocks.find(b=>b.t==="Recovery");if(reb&&rec){reb.note="Recovery: easy and loose";rec.items.unshift(reb)}
+    const thr=blocks.find(b=>b.t==="Throwing");if(!thr)return;
+    let items=thr.items;
+    // bullpens: everyone starts Jan 6; nothing before
+    let hadPen=false;
+    if(dy.d<PENDAY){hadPen=items.some(x=>/^Bullpen/.test(x.n));items=items.filter(x=>!/^Bullpen|^Pulldowns/.test(x.n));if(/bullpen/i.test(dy.title))dy.title=dy.title.replace(/bullpen/i,"Showdown");
+      items.forEach(x=>{if(x.note&&/bullpen/i.test(x.note))x.note=x.note.replace(/,? ?then go to the bullpen\.?/i,".");if(hadPen&&/^Net throws/.test(x.n))x.txt="10 throws"})}
+    if(dy.d===PENDAY&&D.last!=="Campion"&&!items.some(x=>/^Bullpen/.test(x.n))){
+      items.push({n:"Bullpen",txt:"5 warm-up + 10 pitches",note:"Into the 9-hole net. First 5 fastballs on the radar.",big:true,eff:"75–80%",k:"pen"})}
+    const showdownDay=Showdown.isSession(dy.d);
+    // catchers: Showdown replaces throwdowns
+    if(isC&&showdownDay)items=items.filter(x=>x.n!=="Throwdowns");
+    // plyos
+    const plyos=items.filter(isPlyo),rest=items.filter(x=>!isPlyo(x));
+    let P=plyos.reduce((a,x)=>a+cnt(x),0);
+    const wk=wed?"wed":"sat";if(hadPen&&refP[wk])P=refP[wk];else if(!items.some(x=>/^Bullpen/.test(x.n)))refP[wk]=P;
+    let newP;
+    if(isC){
+      if(D.last==="Sydney"&&sat){const rev=plyos.find(x=>x.n==="Reverse throws");
+        newP=[rev,...["kd","ex","sb","saf"].map(k=>({n:G[k].name,r:[[3,"10"],[3,"8"],[2,"5"]],k,eff:"70–80%"}))].filter(Boolean)}
+      else newP=plyos;
+    } else {
+      const rev=plyos.find(x=>x.n==="Reverse throws");
+      const target=Math.max(18,P-(sat?12:0));
+      const left=target-(rev?cnt(rev):0);
+      const per=Math.max(2,Math.round(left/(3*(D.nogray?3:3))));
+      const [a,b]=BLOCKS[blockFor(dy.d)];
+      newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},{n:G[a].name,r:cyc(per),k:a,eff:"70–80%"},{n:G[b].name,r:cyc(per),k:b,eff:"70–80%"}].filter(Boolean);
+    }
+    const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
+    let main=[...newP,...net];
+    if(sat&&!isC){
+      if(D.last==="Tesa")main.push({n:"Pick one: 9-box or outfield",txt:"Pitcher: 9-box · 12 throws · 50 ft  —or—  Outfield: 10 crow-hop throws into the net",note:"Your call today. Tell Coach which.",eff:"70–80%",k:"nbox"});
+      else main.push({n:"9-box command",txt:"12 throws · 50 ft",note:"Pick a hole before every throw.",eff:"70–80%",k:"nbox"});
+    }
+    thr.items=main;
+    const out=[];
+    blocks.forEach(b=>{out.push(b);if(b===thr){
+      if(showdownDay)out.push({t:"The Showdown",sd:true,items:[]});
+      if(after.length)out.push({t:"Throwing · finish",items:after});
+    }});
+    dy.blocks=out;
+  });
+}
+transform();
+
+// ---------- UI: numbered steps, icons, intent, auto-next, Showdown
+const ICON={"Warm-up":"🔥","Throwing":"⚾","Throwing · finish":"⚾","The Showdown":"🎯","Recovery":"🧊","Recovery routine":"🧊","Arm care":"💪","Light mobility":"🧘","Med ball":"🏋️","Med ball tests":"🏋️","Day 1 check-in":"📋"};
+function decorate(){
+  const dy=D.weeks[wi].days[di];
+  document.querySelector(".banner")&&document.querySelector(".banner").classList.add("b2");
+  const secs=[...document.querySelectorAll("#blocks details.sec")];
+  secs.forEach((s,i)=>{
+    const sum=s.querySelector("summary");const t=sum.textContent.trim();
+    if(!sum.querySelector(".snum")){sum.innerHTML=`<span class="snum">${i+1}</span><span class="sic">${ICON[t]||"•"}</span><span class="stt">${t}</span><span class="scn"></span>`}
+    if(t==="The Showdown"){
+      const blk=s.querySelector(".blk");blk.innerHTML='<div class="sdwrap"></div>';
+      Showdown.render(blk.querySelector(".sdwrap"),{player:PLAYER,date:dy.d,catcher:isC,onSaved:loadBoard});
+      s.classList.add("sdsec");
+    }
+    count(s);
+  });
+}
+function count(s){const c=[...s.querySelectorAll(".card")];const n=c.filter(x=>x.classList.contains("done")).length;
+  const sc=s.querySelector(".scn");if(sc&&c.length)sc.textContent=n+"/"+c.length;
+  s.classList.toggle("sdone",c.length>0&&n===c.length);s.querySelector(".snum")&&(s.querySelector(".snum").textContent=s.classList.contains("sdone")?"✓":[...document.querySelectorAll("#blocks details.sec")].indexOf(s)+1)}
+document.getElementById("blocks").addEventListener("click",e=>{
+  const b=e.target.closest(".chk");if(!b)return;
+  setTimeout(()=>{const s=b.closest("details.sec");if(!s)return;const was=s.classList.contains("sdone");count(s);
+    if(!was&&s.classList.contains("sdone")){s.open=false;const all=[...document.querySelectorAll("#blocks details.sec")];const nx=all[all.indexOf(s)+1];if(nx){nx.open=true;setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"start"}),150)}}},30);
+});
+const _render=render;
+render=function(){_render();decorate()};
+
+// ---------- Top Dog badge (bottom of page)
+const td=document.createElement("section");td.className="panel topdog";td.id="topdog";
+(document.getElementById("guide")||document.querySelector(".wrap")).after(td);
+function loadBoard(){
+  Showdown.board().then(j=>{
+    if(!j||!j.board){td.innerHTML=`<h2>🏆 Top Dog</h2><div class="empty">Season points start with the first Showdown. Show up, compete and climb.</div>`;return}
+    const b=j.board,me=b.findIndex(x=>x.player===PLAYER),mine=b[me];
+    td.innerHTML=`<h2>🏆 Top Dog</h2>${mine?`<div class="tdme"><span class="tdr">#${me+1}</span><span>${mine.pts} pts</span></div>`:`<div class="empty">No points yet. First Showdown gets you on the board.</div>`}
+      <div class="tdl">${b.slice(0,5).map((x,i)=>`<div class="${x.player===PLAYER?"me":""}"><b>${i+1}</b><span>${x.player.split(" ").slice(-1)[0]}</span><span>${x.pts}</span></div>`).join("")}</div>`;
+  });
+}
+Showdown.flush();loadBoard();
+render();
+})();

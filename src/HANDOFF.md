@@ -59,3 +59,10 @@ Public repo, so no health or pay info here.
 
 ## Davis Johnson (johnson-58410, hand-built page)
 - 12/15–1/11, ND navy/gold, shamrock 55 icon, arm care daily, gauges auto-switch to light version, throws trimmed (≈47–65/day, ≈220/wk peak), throwdowns 6–8.
+
+## How it's built (Dec 3 build)
+- Player pages load a shared layer: `src/sd.js` (Showdown engine), `src/s2.js` (workout changes + UI), `src/s2.css`. Edit those files to change all 13 pages at once. Player data in each page is untouched (velo/pens kept).
+- Coach Showdown + points page: `coach-sd-73914/` → https://scorpsbaseballjb3.github.io/scorps/coach-sd-73914/
+- Sheet script: `src/arm_checks_script.gs` (tabs: Arm checks, Showdown, Points; GET ?board=1 returns Top Dog standings + catcher hit value).
+- Still to do: paste the script, deploy, send the /exec URL → replace `__LOGURL__` in all player pages, coach-sd page and johnson-58410.
+- Luke Hambly and Brooklyn Bank pages are not part of the Showdown.
