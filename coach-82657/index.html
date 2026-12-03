@@ -420,6 +420,7 @@ function draw(){const el=document.getElementById("check"),sm=document.getElement
 window.renderCheck=draw;const _rd=window.renderDate;
 document.addEventListener("click",e=>{if(e.target.closest("#dprev,#dnext,#dtoday"))setTimeout(draw,50)});
 draw();
+if(SHEET.startsWith("https"))fetch(SHEET+"?doc=meta%2Fvelo&key="+encodeURIComponent(ckey(true))).then(r=>r.json()).then(j=>{if(j&&j.exists&&j.data){C.velo=j.data;try{renderVelo();renderRecap()}catch(e){}}}).catch(()=>{});
 if(!SHEET.startsWith("https")){const n=document.createElement("div");n.style.cssText="margin:10px auto;max-width:560px;padding:10px 14px;border:1px dashed #5a3a91;border-radius:12px;color:#c3a2f5;font:500 14px system-ui";n.textContent="Saving (grades, bullpens, arm checks) starts once the Google Sheet is connected.";document.querySelector(".wrap").prepend(n)}
 })();
 </script>
