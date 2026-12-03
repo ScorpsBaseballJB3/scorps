@@ -72,6 +72,8 @@ function transform(){
       newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},{n:G[a].name,r:last(cyc(per)),k:a,eff:"70–80%"},{n:G[b].name,r:last(cyc(per)),k:b,eff:"70–80%"}].filter(Boolean);
     }
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
+    net.forEach(x=>{if(x.eff&&x.note)x.note=x.note.replace(/build (?:up )?to \d+%( effort)?/i,x.eff.replace(/^Build/,"build"))});
+    if(sat&&D.last==="Doucet"&&net.some(x=>/^Long toss/.test(x.n))){for(let k=net.length-1;k>=0;k--)if(/^Net throws/.test(net[k].n))net.splice(k,1)}
     let main=[...newP,...net];
     if(sat&&!isC&&!showdownDay)main.push({n:"9-box command",txt:"12 throws · 50 ft",note:"Pick a hole before every throw.",eff:"70–80%",k:"nbox"});
     if(sat&&D.last==="Tesa")main.push({n:"Outfield option",txt:"Playing outfield today? 10 crow-hop throws into the net instead of the Showdown",note:"Your call. Tell Coach which.",eff:"Build to 90%",k:"ofo"});
