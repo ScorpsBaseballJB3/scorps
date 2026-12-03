@@ -31,7 +31,7 @@ function blockFor(d){return d<"2026-12-23"?0:d<"2027-01-13"?1:d<"2027-02-03"?2:d
 function cyc(n){n=Math.max(2,n);return D.nogray?[[n,"10"],[n*2,"8"]]:[[n,"10"],[n,"8"],[n,"5"]]}
 
 function transform(){
-  D.firstpen=isC&&D.last==="Campion"?D.firstpen:PENDAY;
+  D.firstpen=PENDAY;
   const allDays=D.weeks.flatMap(w=>w.days);
   let refP={wed:0,sat:0};
   allDays.forEach((dy,idx)=>{

@@ -3,7 +3,7 @@
 // 1) Run setup once.  2) Deploy > New deployment > Web app,
 //    Execute as: Me, Who has access: Anyone. Send the /exec URL to Claude.
 
-const ARM = "Arm checks", SD = "Showdown", PTS = "Points";
+const ARM = "Arm checks", SD = "Showdown", PTS = "Points", DOCS = "Coach data", SET = "Settings";
 
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -16,6 +16,9 @@ function setup() {
   const a = mk(ARM, ["Logged", "Date", "Player", "When", "Arm (1-5)"]);
   mk(SD, ["Logged", "Date", "Player", "Showdown", "Catcher", "Score", "Hits", "Throws", "Catcher hit value"]);
   mk(PTS, ["Logged", "Date", "Player", "Category", "Points", "Note"]);
+  mk(DOCS, ["Path", "JSON", "Updated"]);
+  const st = mk(SET, ["Coach key (type this into your coach page once)", ""]);
+  if (!st.getRange("A2").getValue()) st.getRange("A2").setValue(Math.random().toString(36).slice(2, 8).toUpperCase());
   const r = a.getRange("A2:E1000");
   a.setConditionalFormatRules([
     SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied("=AND($E2<>\"\",$E2<=2)")
@@ -37,6 +40,16 @@ function doPost(e) {
       sh.insertRowAfter(1);
       sh.getRange(2, 1, 1, 9).setValues([[new Date(), date, player, String(b.game || ""), b.catcher ? "Yes" : "", Number(b.score) || 0, Number(b.hits) || 0, Number(b.throws) || 0, Number(b.cv) || ""]]);
       sh.getRange(2, 2).setNumberFormat("@");
+      return out("ok");
+    }
+    if (b.type === "doc") {
+      if (String(b.key || "") !== coachKey()) return out("denied");
+      const sh = ss.getSheetByName(DOCS), path = String(b.path || "").slice(0, 120);
+      if (!path) return out("bad");
+      const n = sh.getLastRow() - 1, v = n > 0 ? sh.getRange(2, 1, n, 1).getValues() : [];
+      const json = JSON.stringify(b.data || {});
+      for (let i = 0; i < v.length; i++) if (v[i][0] === path) { sh.getRange(i + 2, 2, 1, 2).setValues([[json, new Date()]]); return out("ok"); }
+      sh.appendRow([path, json, new Date()]);
       return out("ok");
     }
     if (b.type === "points") {
@@ -72,6 +85,18 @@ function replaceRow(sh, date, player, when) {
 // GET ?board=1 -> Top Dog standings, best Showdown scores, catcher hit value
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
+  const q = (e && e.parameter) || {};
+  if (q.docs || q.doc || q.arm) {
+    if (String(q.key || "") !== coachKey()) return json({ denied: true });
+    if (q.arm) {
+      const rows = rowsOf(ss.getSheetByName(ARM), 5).slice(0, 400);
+      return json({ arm: rows.map(r => ({ date: r[1], player: r[2], when: r[3], n: Number(r[4]) })) });
+    }
+    const all = rowsOf(ss.getSheetByName(DOCS), 2).map(r => ({ path: r[0], data: safe(r[1]) }));
+    if (q.doc) { const d = all.find(x => x.path === q.doc); return json(d ? { exists: true, data: d.data } : { exists: false }); }
+    const pre = q.docs + "/";
+    return json({ docs: all.filter(x => x.path.indexOf(pre) === 0).map(x => ({ id: x.path.slice(pre.length), data: x.data })) });
+  }
   const sd = rowsOf(ss.getSheetByName(SD), 9), pts = rowsOf(ss.getSheetByName(PTS), 6);
   const total = {}, best = {}, add = (p, n) => total[p] = (total[p] || 0) + n;
   // Showdown: top 5 each session (5,4,3,2,1) + beat-your-best (+2)
@@ -97,3 +122,6 @@ function doGet(e) {
 
 function rowsOf(sh, w) { if (!sh) return []; const n = sh.getLastRow() - 1; return n > 0 ? sh.getRange(2, 1, n, w).getDisplayValues() : []; }
 function out(s) { return ContentService.createTextOutput(s); }
+function json(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function safe(t) { try { return JSON.parse(t); } catch (e) { return {}; } }
+function coachKey() { const sh = SpreadsheetApp.getActiveSpreadsheet().getSheetByName(SET); return sh ? String(sh.getRange("A2").getValue()) : ""; }

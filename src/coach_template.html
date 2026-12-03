@@ -196,7 +196,7 @@ function renderDate(){const d=pd(selD);$("da").textContent=DN[d.getDay()]+" · "
   $("dprev").disabled=SDATES.indexOf(selD)===0;$("dnext").disabled=SDATES.indexOf(selD)===SDATES.length-1}
 
 /* ---------- today ---------- */
-function rowTags(r){const t=[];if(r.vt)t.push(`<span class="tag mx">Velo test</span>`);if(r.pen)t.push(`<span class="tag pen">Pen ${r.pen}</span>`);if(r.pull)t.push(`<span class="tag mx">Pulldowns ${r.pull}</span>`);if(r.td)t.push(`<span class="tag mx">Throwdowns ${r.td}</span>`);if(r.mb)t.push(`<span class="tag mb">Med ball</span>`);if(!r.pen&&!r.td&&!r.vt)t.push(`<span class="tag">Plyos + net</span>`);return t.join("")}
+function rowTags(r){const t=[];if(r.vt)t.push(`<span class="tag mx">Velo test</span>`);if(r.pen)t.push(`<span class="tag pen">Pen ${r.pen}</span>`);if(r.pull)t.push(`<span class="tag mx">Pulldowns ${r.pull}</span>`);if(r.td)t.push(`<span class="tag mx">Throwdowns ${r.td}</span>`);if(r.mb)t.push(`<span class="tag mb">Med ball</span>`);if(r.sd)t.push(`<span class="tag pen">🎯 ${r.sd}</span>`);if(!r.pen&&!r.td&&!r.vt)t.push(`<span class="tag">Plyos + net</span>`);return t.join("")}
 function renderToday(){const S=C.sess[selD],by={};
   Object.entries(S).forEach(([s,r])=>{(by[r.grp]=by[r.grp]||[]).push([s,r])});
   const nPen=Object.values(S).filter(r=>r.pen).length,nMb=Object.values(S).filter(r=>r.mb).length;
@@ -246,7 +246,7 @@ async function savePen(key){if(!db)return;if(queue[key]){queue[key].again=true;r
 function kidPens(s){return Object.values(pens).filter(x=>x.kid===s).map(x=>({d:x.date,p:x.p}))}
 function renderRecap(){const el=$("recap");const s=selK||penKids().find(k=>kidPens(k.s).length)?.s;
   const charted=new Set(Object.values(pens).filter(x=>x.p&&x.p.length).map(x=>x.kid));
-  $("recapSum").textContent=charted.size?charted.size+" players charted":"Starts Dec 30";
+  $("recapSum").textContent=charted.size?charted.size+" players charted":"Starts Jan 6";
   if(!s){el.innerHTML=`<div class="empty">Pick a player in Chart a bullpen. Their recap for this day and their progress across every bullpen show here.</div>`;return}
   const L=kidPens(s).filter(x=>x.p.length).sort((a,b)=>a.d<b.d?-1:1),today=L.find(x=>x.d===selD);
   el.innerHTML=`<div class="gh">${esc(KID[s].f+" "+KID[s].l)}<small>${L.length} charted bullpens</small></div><div class="sub">${fmt(selD)}</div>${today?recapHTML(today.p):`<div class="empty">Nothing charted for ${esc(KID[s].l)} on ${fmt(selD)}.</div>`}<div class="sub" style="margin-top:12px">Progress</div>${progressHTML(L)}`}

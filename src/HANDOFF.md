@@ -66,3 +66,9 @@ Public repo, so no health or pay info here.
 - Sheet script: `src/arm_checks_script.gs` (tabs: Arm checks, Showdown, Points; GET ?board=1 returns Top Dog standings + catcher hit value).
 - Still to do: paste the script, deploy, send the /exec URL → replace `__LOGURL__` in all player pages, coach-sd page and johnson-58410.
 - Luke Hambly and Brooklyn Bank pages are not part of the Showdown.
+
+## Scorps coach page (merged, Dec 3)
+- New coach page on GitHub: `coach-82657/` → https://scorpsbaseballjb3.github.io/scorps/coach-82657/ (replaces the old Claude "Scorps coach" artifact). Has grading, Today, Showdown + Top Dog (embedded), bullpen charting, arm checks (from the sheet), recap, velo & grades, key dates, roster.
+- Saves to the Google Sheet tab "Coach data" through the sheet script. Needs the coach key from the sheet's Settings tab (typed once on the phone, never stored in the repo).
+- Old grades (Nov 4–28) + "links sent" were exported to a TSV for Coach to paste into "Coach data" (not in this public repo).
+- Rebuild its schedule data: `python3 src/build_coach2.py` (reads the live player pages), then re-apply the page wrapper (see coach-82657/index.html head + tail scripts).
