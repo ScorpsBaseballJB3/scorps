@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#0c0a11">
+<meta name="theme-color" content="#061326">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -18,9 +18,9 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Saira+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap">
 <style>
 :root{
-  --ink:#0c0a11;--panel:#16131e;--panel2:#1f1a2b;--line:#2d2640;--fg:#f2eff8;--muted:#a49eb5;--silver:#cfccd8;
-  --scorp:#9b6ce0;--scorp-hi:#c3a2f5;--scorp-deep:#3a2363;
-  --t-heavy:#9b6ce0;--t-velo:#e0679b;--t-sun:#a8916a;--t-mod:#7aa7e8;--t-light:#4fc3b0;--t-arm:#d9a65b;--t-off:#5a556a;
+  --ink:#061326;--panel:#0c2340;--panel2:#132e52;--line:#22416b;--fg:#f4f1e8;--muted:#9fb0c8;--silver:#d3dbe6;
+  --scorp:#c99700;--scorp-hi:#e5c55a;--scorp-deep:#0c2340;
+  --t-heavy:#c99700;--t-velo:#00a352;--t-sun:#7d8aa0;--t-mod:#5b8fd6;--t-light:#4fc3b0;--t-arm:#b8c4d6;--t-off:#5a556a;
   --display:"Saira Condensed","Arial Narrow",Impact,sans-serif;--body:"Barlow",system-ui,-apple-system,"Segoe UI",sans-serif;
   color-scheme:dark;
 }
@@ -37,7 +37,7 @@ header img{width:88px;height:auto;flex:none}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chip{border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:6px 12px;font-size:14px;color:var(--silver)}
 .chip b{color:var(--fg);font-weight:600}
-.count{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--scorp-deep);border:1px solid #5a3a91;border-radius:14px;padding:12px 16px}
+.count{display:flex;align-items:center;justify-content:space-between;gap:12px;background:var(--panel);border:1px solid var(--scorp);border-radius:14px;padding:12px 16px}
 .count .n{font-family:var(--display);font-weight:800;font-size:38px;line-height:.9;color:#fff;font-variant-numeric:tabular-nums}
 .count .l{font-size:12px;color:var(--scorp-hi);text-transform:uppercase;letter-spacing:.12em;font-weight:600}
 .count .s{font-size:14px;color:var(--silver);text-align:right;max-width:60%}
@@ -51,8 +51,8 @@ h2{font-family:var(--display);font-weight:800;font-size:24px;text-transform:uppe
 .wk{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px 6px;text-align:center;cursor:pointer;color:var(--fg);font:inherit}
 .wk .a{font-family:var(--display);font-weight:800;font-size:22px;line-height:1}
 .wk .b{font-size:12px;color:var(--muted);margin-top:2px}
-.wk[aria-pressed=true]{background:var(--scorp);border-color:var(--scorp-hi)}
-.wk[aria-pressed=true] .b{color:#f1e8ff}
+.wk[aria-pressed=true]{background:var(--scorp);border-color:var(--scorp-hi);color:var(--ink)}
+.wk[aria-pressed=true] .b{color:var(--ink)}
 .phase{background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--scorp);border-radius:12px;padding:12px 14px}
 .phase .t{font-family:var(--display);font-weight:800;font-size:22px;text-transform:uppercase;line-height:1.05}
 .phase p{margin:4px 0 0;color:var(--silver);font-size:15px}
@@ -104,11 +104,38 @@ details li{margin:4px 0}
 .armchk{display:flex;gap:8px;padding:12px 14px}
 .armchk button{flex:1;background:var(--ink);border:1px solid var(--line);border-radius:10px;color:var(--fg);font:800 22px var(--display);padding:10px 0;cursor:pointer}
 .armchk button[aria-pressed=true]{background:var(--c,var(--scorp));border-color:var(--c,var(--scorp));color:var(--ink)}
-.warn{background:#3b1a24;border:1px solid #7a2d45;border-radius:12px;padding:10px 14px;color:#ffd5df;font-size:15px}
+.warn{background:#3a1616;border:1px solid #8a2f2f;border-radius:12px;padding:10px 14px;color:#ffd9d4;font-size:15px}
 .streak{display:flex;align-items:center;gap:12px;background:var(--panel);border:1px solid var(--line);border-left:5px solid var(--t-arm);border-radius:14px;padding:10px 14px}
 .streak .n{font-family:var(--display);font-weight:800;font-size:36px;line-height:.9;color:var(--t-arm)}
 .streak .l{font-size:13px;color:var(--silver)}
 .cta{display:block;text-align:center;background:var(--scorp);color:#fff;text-decoration:none;border-radius:12px;padding:12px;font:800 20px var(--display);text-transform:uppercase;letter-spacing:.03em}
+.pct{display:inline-block;font:800 15px var(--display);letter-spacing:.03em;padding:2px 8px;border-radius:6px;margin-left:8px;vertical-align:2px;color:var(--ink);background:var(--pc)}
+.ibox{display:flex;align-items:center;gap:14px;background:var(--panel);border:2px solid var(--pc);border-radius:14px;padding:10px 14px}
+.ibox .iv{font:800 44px/0.9 var(--display);color:var(--pc);min-width:96px;text-align:center}
+.ibox .ih{font:800 20px var(--display);text-transform:uppercase}
+.ibox .id{font-size:14px;color:var(--silver)}
+.top2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.top2>div{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.top2 .n{font:800 30px/0.9 var(--display);color:var(--scorp-hi)}
+.top2 .l{font-size:12px;color:var(--muted);margin-top:3px}
+.dhead{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.dhead .t{font:800 32px/0.95 var(--display);text-transform:uppercase}
+.ipill{text-align:center;border:2px solid var(--pc);border-radius:14px;padding:6px 12px;flex:none}
+.ipill .v{font:800 34px/0.9 var(--display);color:var(--pc)}
+.ipill .k{font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--silver);margin-top:2px}
+details.step{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:0;overflow:hidden}
+details.step>summary{display:flex;align-items:center;gap:12px;padding:12px 14px;cursor:pointer;list-style:none;font:inherit;text-transform:none}
+details.step>summary::-webkit-details-marker{display:none}
+details.step>summary::after{content:none}
+details.step .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:800 18px var(--display);background:var(--panel2);border:1px solid var(--line);color:var(--scorp-hi)}
+details.step.done .num{background:var(--t-light);border-color:var(--t-light);color:var(--ink)}
+details.step .st{font:800 20px var(--display);text-transform:uppercase;flex:1}
+details.step .sm{font-size:13px;color:var(--muted);white-space:nowrap}
+details.step .sm b{color:var(--scorp-hi)}
+details.step .chev{color:var(--scorp-hi);font:800 22px var(--display);width:14px;text-align:center}
+details.step[open] .chev{transform:rotate(90deg)}
+details.step>.body{border-top:1px solid var(--line)}
+.how2 h3{font:800 18px var(--display);text-transform:uppercase;margin:10px 0 4px;color:var(--scorp-hi)}
 .stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 </style>
 </head>
@@ -123,54 +150,42 @@ details li{margin:4px 0}
     </div>
   </header>
 
-  <div class="chips">
-    <span class="chip"><b>Arm care</b> every day</span>
-    <span class="chip"><b>4</b> throw days / week (3 in week 1)</span>
-    <span class="chip"><b>Wed + Sat</b> hard days</span>
-  </div>
+  <div class="top2"><div id="count"></div><div id="streak"></div></div>
 
-  <div class="count" id="count"></div>
-  <div class="streak" id="streak"></div>
-
-  <div class="goals">
-    <div class="goal"><div class="k">Pop time</div><div class="v">1.9<small>s hold it</small></div></div>
-    <div class="goal"><div class="k">Week 4</div><div class="v">Peak<small> 100%</small></div></div>
-  </div>
-
-  <h2>Week</h2>
   <div class="weeks" id="weeks"></div>
   <div class="phase" id="phase"></div>
-
   <div class="days" id="days"></div>
-  <div class="legend">
-    <span style="--c:var(--t-heavy)">Throwdowns (hard)</span>
-    <span style="--c:var(--t-velo)">All bases (hard)</span>
-    <span style="--c:var(--t-mod)">Catch / long toss</span>
-    <span style="--c:var(--t-light)">Easy catcher</span>
-    <span style="--c:var(--t-arm)">Arm care</span>
-    <span style="--c:var(--t-sun)">Light arm care</span>
-  </div>
 
   <div id="day"></div>
 
-  <details>
-    <summary>Rules</summary>
+  <details class="how2">
+    <summary>How this works</summary>
+    <h3>Goal</h3>
+    <ul><li>Hold your 1.9 pop and get your arm back to full. Week 4 is the peak.</li></ul>
+    <h3>Rules</h3>
     <ul>
       <li><b>Arm care every single day.</b> It's the most important part of this program.</li>
       <li>Wednesday and Saturday are the hard days. Never stack two hard days back to back. If you move a day, move the whole day.</li>
-      <li><b>Arm check before you throw.</b> A 1 or 2 means do the light version and text Coach Brooks.</li>
+      <li><b>Arm check before you throw.</b> A 1 or 2 turns the day into the light version. Text Coach Brooks.</li>
+      <li><b>Arm check after you throw.</b> A 1 or 2 means text Coach Brooks, and your next throw day starts as the light version.</li>
       <li><b>Earn the next step.</b> Only move up if you had no pain and normal soreness the next morning. If not, repeat last week's version of the day.</li>
       <li>Sore is fine. Sharp or pinching pain is not. Stop, do arm care only, and text Coach Brooks.</li>
       <li>Long toss: arc on the way out. Stop going farther when the throws stop carrying, not at a set number.</li>
       <li>Missed a day? Don't double up. Pick up where you are.</li>
       <li>The day Notre Dame team throwing starts, follow their plan. Keep the daily arm care.</li>
-      <li><b>Arm check after you throw.</b> A 1 or 2 means text Coach Brooks, and your next throw day starts as the light version.</li>
     </ul>
-  </details>
-
-  <details>
-    <summary>Plyo wall warm-up · every throw day</summary>
-    <div class="how" style="margin:-4px 0 8px">Easy catcher days skip the pop-up and knee throws here, since they're in that day's throwing.</div>
+    <h3>Intent</h3>
+    <ul><li>The % next to the date is today's intent. A drill with a different % has its own tag.</li><li>50–60% easy · 70–80% firm · 85–90% hard · 100% max.</li></ul>
+    <h3>Day colors</h3>
+    <div class="legend" style="margin-bottom:12px">
+      <span style="--c:var(--t-heavy)">Throwdowns (hard)</span>
+      <span style="--c:var(--t-velo)">All bases (hard)</span>
+      <span style="--c:var(--t-mod)">Catch / long toss</span>
+      <span style="--c:var(--t-light)">Easy catcher</span>
+      <span style="--c:var(--t-arm)">Arm care</span>
+      <span style="--c:var(--t-sun)">Light arm care</span>
+    </div>
+    <h3>Plyo wall drills</h3>
     <ul id="warmlist"></ul>
   </details>
 
@@ -226,7 +241,7 @@ const WARM = [
   ["Reverse throws (1 lb)","×10","Into the wall"],
   ["Pivot picks (1 lb or 450 g)","×10",""],
   ["Half-kneel throws (350 g)","×10","Throwing knee down, chest to the wall"],
-  ["Pop-up throws (350 g)","×8","From full stance: pop, align, throw. 60%"],
+  ["Pop-up throws (350 g)","×8","From full stance: pop, align, throw"],
   ["Knee throws (225 g)","×8","Easy, quick arm"]
 ];
 document.getElementById("warmlist").innerHTML = WARM.map(a=>`<li><b>${a[0]}</b> — ${a[1]}${a[2]?` · ${a[2]}`:""}</li>`).join("");
@@ -311,9 +326,9 @@ function blocksFor(date){
   const t = light ? {items:[["Catch play 60–90 ft","20 throws","Easy. That's it today."]],alt:"20 easy throws into a net from 45 ft."}
                   : ((w.byDate&&w.byDate[date]) || w[ty]);
   return [
-    {id:"pre",title:"Arm care · before",meta:"~8 min",items:ARM_PRE,arm:true},
-    ...(light?[]:[{id:"warm",title:"Plyo wall warm-up",meta:ty==="B"?"~5 min":"~8 min",items:ty==="B"?WARM.slice(0,3):WARM}]),
-    {id:"throw",title:light?"Light version":"Throwing",meta:"",items:t.items,alt:t.alt,log:!light&&t.log},
+    {id:"pre",title:"Arm care",meta:"~8 min",items:ARM_PRE,arm:true},
+    ...(light?[]:[{id:"warm",title:"Plyo wall drills",meta:ty==="B"?"~5 min":"~8 min",items:ty==="B"?WARM.slice(0,3):WARM,pct:ty==="B"?"50%":["50%","60%","70%","75%"][WEEKIDX(date)]}]),
+    {id:"throw",title:light?"Light version":"Throwing",meta:"",items:t.items,alt:t.alt,log:!light&&t.log,pct:light?"50%":null},
     {id:"post",title:"Arm care · after",meta:"~5 min",items:ARM_POST,arm:true}
   ];
 }
@@ -337,18 +352,11 @@ function init(){
 }
 function renderTop(){
   const el = document.getElementById("count"), t = parse(todayIso), ms = 86400000;
-  if(t < START){
-    const n = Math.round((START - t)/ms);
-    el.innerHTML = `<div><div class="n">${n}</div><div class="l">day${n===1?"":"s"} to start</div></div><div class="s">Day 1 is Tue, Dec 15. Until then, easy catch 2–3 times a week at 45–60 ft.</div>`;
-  } else if(t <= END){
-    const n = Math.round((t - START)/ms)+1;
-    const done = PLAN.filter(([d])=>dayDone(d)).length;
-    el.innerHTML = `<div><div class="n">Day ${n}</div><div class="l">of 28</div></div><div class="s">${done} of 28 days fully checked off</div>`;
-  } else {
-    el.innerHTML = `<div><div class="n">Done</div><div class="l">program complete</div></div><div class="s">Follow Notre Dame's plan. Keep the daily arm care.</div>`;
-  }
+  if(t < START){ const n = Math.round((START - t)/ms); el.innerHTML = `<div class="n">${n}</div><div class="l">day${n===1?"":"s"} to start · easy catch 2–3×/week till then</div>`; }
+  else if(t <= END){ el.innerHTML = `<div class="n">Day ${Math.round((t - START)/ms)+1}</div><div class="l">of 28</div>`; }
+  else { el.innerHTML = `<div class="n">Done</div><div class="l">Follow Notre Dame's plan</div>`; }
   const s = streak();
-  document.getElementById("streak").innerHTML = `<div class="n">${s}</div><div class="l"><b style="color:var(--fg)">Arm care streak</b><br>${s?"days in a row. Don't break it.":"Check off today's arm care to start it."}</div>`;
+  document.getElementById("streak").innerHTML = `<div class="n">${s} 🔥</div><div class="l">arm care streak</div>`;
 }
 function render(){
   const W = WEEKS[wk];
@@ -360,44 +368,68 @@ function render(){
   }).join("");
   renderDay();
 }
-function itemHTML(b,i,it,on){
-  return `<div class="item${on?" on":""}" data-b="${b}" data-i="${i}"><div class="box">${on?"✓":""}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline"><div class="what">${it[0]}</div><div class="dose">${it[1]}</div></div>${it[2]?`<div class="how">${it[2]}</div>`:""}</div></div>`;
+const PCT_RE=/(\d+)(?:–(\d+))?%/;
+function pctOf(t){const m=String(t||"").match(PCT_RE);return m?m[0]:null}
+function pctTop(p){const m=String(p||"").match(PCT_RE);return m?+(m[2]||m[1]):0}
+function pcol(p){const n=pctTop(p);return n>=100?"#ff6b5a":n>=85?"#e5c55a":n>=70?"#5b8fd6":"#4fc3b0"}
+function cleanDose(t){return String(t||"").replace(/\s*at\s+\d+(?:–\d+)?%/,"")}
+function cleanHow(t){let x=String(t||"").replace(/,\s*\d+(?:–\d+)?%\./,".").replace(/\s*\d+(?:–\d+)?% max\.?/,"").replace(/^\d+(?:–\d+)?%(,\s*)?/,"").trim();return x?x[0].toUpperCase()+x.slice(1):""}
+const DAYPCT={0:{A:"60%",B:"50%"},1:{A:"70%",W:"70%",B:"60%",S:"70–80%"},2:{A:"75%",W:"85–90%",B:"60%",S:"85–90%"},3:{A:"80%",W:"100%",B:"60%",S:"95–100%"}};
+const BYDATEPCT={"2026-12-16":"60%","2026-12-19":"60–70%"};
+function dayPct(d){const ty=typeOf(d);if(!THROW(ty))return null;if(lightWhy(d))return "50%";return BYDATEPCT[d]||DAYPCT[WEEKIDX(d)][ty]}
+function ilabel(p){const n=pctTop(p);return n>=100?"Max":n>=85?"Hard":n>=70?"Firm":"Easy"}
+function itemPct(it,bp,ty){
+  const x = pctOf(it[1])||pctOf(it[2]); if(x) return x;
+  if(bp) return bp;
+  if((ty==="W"||ty==="S") && /^Catch play/.test(it[0])) return "60%";
+  return null;
+}
+function itemHTML(b,i,it,on,p,dp){
+  const chip = p && p!==dp ? `<span class="pct" style="--pc:${pcol(p)}">${p}</span>` : "";
+  const how = cleanHow(it[2]);
+  return `<div class="item${on?" on":""}" data-b="${b}" data-i="${i}"><div class="box">${on?"✓":""}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline"><div class="what">${it[0]}${chip}</div><div class="dose">${cleanDose(it[1])}</div></div>${how?`<div class="how">${how}</div>`:""}</div></div>`;
+}
+let openSteps = new Set(), openFor = null;
+function stepHTML(key,num,title,meta,inner,done){
+  return `<details class="step${done?" done":""}" data-step="${key}"${openSteps.has(key)?" open":""}><summary><span class="num">${done?"✓":num}</span><span class="st">${title}</span><span class="sm">${meta}</span><span class="chev">›</span></summary><div class="body">${inner}</div></details>`;
 }
 function renderDay(){
   const ty = typeOf(sel), el = document.getElementById("day");
   if(!ty){el.innerHTML="";return}
-  const dt = parse(sel), col = C[ty];
-  let h = `<div class="dayhead" style="--c:${col}"><div><span class="tag" style="--c:${col}">${NAMES[ty]}</span><div class="t" style="margin-top:6px">${DOW[dt.getDay()]} ${MON[dt.getMonth()]} ${dt.getDate()}</div></div><div class="dt2">Week ${WEEKIDX(sel)+1}</div></div><div class="stack">`;
+  if(openFor!==sel){openSteps=new Set();openFor=sel}
+  const dt = parse(sel), col = C[ty], dp = dayPct(sel);
+  let h = `<div class="dhead"><div><span class="tag" style="--c:${col}">${NAMES[ty]}</span><div class="t" style="margin-top:6px;color:${col}">${DOW[dt.getDay()]} ${MON[dt.getMonth()]} ${dt.getDate()}</div><div class="dt2">Week ${WEEKIDX(sel)+1}</div></div>${dp?`<div class="ipill" style="--pc:${pcol(dp)}"><div class="v">${dp}</div><div class="k">${ilabel(dp)} intent</div></div>`:""}</div><div class="stack">`;
   const notes = {"2026-12-15":"Welcome home. Arm care only today. Throwing starts tomorrow.","2026-12-24":"Christmas Eve. Short and easy, then enjoy the night.","2026-12-25":"Merry Christmas. Light arm care only.","2027-01-04":"Travel day. Get the arm care in whenever you can.","2027-01-11":"Last day. From here, follow Notre Dame's plan and keep the daily arm care."};
   if(notes[sel]) h += `<div class="note">${notes[sel]}</div>`;
-  if(THROW(ty)){
-    const f = feel[sel]||0;
-    h += `<div class="block"><div class="bh"><div class="bt">Arm check · before</div><div class="bm">1 bad · 5 great</div></div><div class="armchk">${[1,2,3,4,5].map(n=>`<button data-feel="${n}" aria-pressed="${f===n}" style="--c:${n<=2?"#e0679b":"var(--t-light)"}">${n}</button>`).join("")}</div></div>`;
-    const why = lightWhy(sel);
-    if(why==="before") h += `<div class="warn"><b>Light version today.</b> No plyos, no hard throws. Arm care plus easy catch only. Text Coach Brooks how it feels.</div>`;
-    if(why==="after") h += `<div class="warn"><b>Light version today</b> because your arm was a 1 or 2 after last throw day. If it feels like a 4 or 5 now, tap it above to get the full day back.</div>`;
-  }
+  const why = THROW(ty) ? lightWhy(sel) : null;
+  if(why==="before") h += `<div class="warn"><b>Light version today.</b> No plyos, no hard throws. Arm care plus easy catch only. Text Coach Brooks how it feels.</div>`;
+  if(why==="after") h += `<div class="warn"><b>Light version today</b> because your arm was a 1 or 2 after last throw day. If it feels like a 4 or 5 now, tap it in step 1 to get the full day back.</div>`;
+  let n = 0;
+  const gauge = (key,cur,attr,title) => { n++;
+    const inner = `<div class="armchk">${[1,2,3,4,5].map(v=>`<button data-${attr}="${v}" aria-pressed="${cur===v}" style="--c:${v<=2?"#ff6b5a":"var(--t-light)"}">${v}</button>`).join("")}</div>`;
+    return stepHTML(key,n,title,cur?`<b>${cur}</b> / 5`:"1 bad · 5 great",inner,!!cur); };
+  if(THROW(ty)) h += gauge("gb",feel[sel]||0,"feel","Arm check");
   for(const b of blocksFor(sel)){
-    const c = ck(sel,b.id);
-    h += `<div class="block"><div class="bh"><div class="bt">${b.title}</div><div class="bm">${b.meta||b.items.length+" steps"}</div></div>`;
-    h += b.items.map((it,i)=>itemHTML(b.id,i,it,c[i])).join("");
-    if(b.alt) h += `<div class="alt"><b>No partner?</b> ${b.alt}</div>`;
-    h += `</div>`;
-    if(b.id==="post"){
-      const a = after[sel]||0;
-      h += `<div class="block"><div class="bh"><div class="bt">Arm check · after</div><div class="bm">1 bad · 5 great</div></div><div class="armchk">${[1,2,3,4,5].map(n=>`<button data-after="${n}" aria-pressed="${a===n}" style="--c:${n<=2?"#e0679b":"var(--t-light)"}">${n}</button>`).join("")}</div></div>`;
-      if(a && a<=2) h += `<div class="warn"><b>Text Coach Brooks tonight.</b> Your next throw day starts as the light version.</div>`;
-    }
+    const c = ck(sel,b.id), done = blockDone(sel,b);
+    let inner = b.items.map((it,i)=>itemHTML(b.id,i,it,c[i],itemPct(it,b.pct,ty),dp)).join("");
+    if(b.alt) inner += `<div class="alt"><b>No partner?</b> ${b.alt}</div>`;
+    n++;
+    const cnt = c.filter(Boolean).length;
+    h += stepHTML(b.id,n,b.title,`${b.meta?b.meta+" · ":""}${cnt}/${b.items.length}`,inner,done);
     if(b.log){
-      const L = logs[sel]||{};
-      h += `<div class="block"><div class="bh"><div class="bt">Log it</div><div class="bm">Best of the day</div></div>
-        <div class="log"><label>Pop time (s)<input inputmode="decimal" data-k="pop" value="${L.pop||""}" placeholder="1.90"></label><label>Velo (mph)<input inputmode="decimal" data-k="velo" value="${L.velo||""}" placeholder="mph"></label></div>
-        <div class="hist">${histHTML()}</div></div>`;
+      const L = logs[sel]||{}; n++;
+      h += stepHTML("log",n,"Log it",(L.pop||L.velo)?"<b>saved</b>":"pop + velo",`<div class="log"><label>Pop time (s)<input inputmode="decimal" data-k="pop" value="${L.pop||""}" placeholder="1.90"></label><label>Velo (mph)<input inputmode="decimal" data-k="velo" value="${L.velo||""}" placeholder="mph"></label></div><div class="hist">${histHTML()}</div>`,!!(L.pop||L.velo));
     }
+  }
+  if(THROW(ty)){
+    const a = after[sel]||0;
+    h += gauge("ga",a,"after","Arm check · after");
+    if(a && a<=2) h += `<div class="warn"><b>Text Coach Brooks tonight.</b> Your next throw day starts as the light version.</div>`;
   }
   h += `</div>`;
   el.innerHTML = h;
 }
+document.addEventListener("toggle",e=>{const d=e.target; if(d.classList&&d.classList.contains("step")){d.open?openSteps.add(d.dataset.step):openSteps.delete(d.dataset.step)}},true);
 function histHTML(){
   const rows = Object.keys(logs).sort().filter(d=>logs[d].pop||logs[d].velo);
   if(!rows.length) return "Your numbers will show here. Text them to Coach Brooks too.";
