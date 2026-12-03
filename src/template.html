@@ -147,6 +147,17 @@ details.sec{background:#050407;border-color:#262033}
 .ckbar{display:flex;align-items:center;justify-content:center;gap:12px;min-height:66px;border-radius:16px;background:linear-gradient(135deg,#7c4dd6,#a77ff0);color:#fff;text-decoration:none;box-shadow:0 6px 22px rgba(155,108,224,.35);padding:10px 16px;text-align:center}
 .ckbar b{font:800 24px var(--display);letter-spacing:.08em;text-transform:uppercase;display:block;line-height:1}
 .ckbar small{display:block;font:500 13px var(--body);opacity:.92;margin-top:3px}
+.gauge{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:12px 14px;margin:0 0 10px}
+.gauge .gt b{font:800 20px var(--display);letter-spacing:.04em;text-transform:uppercase;display:block;line-height:1.05}
+.gauge .gt small{display:block;color:var(--muted);font-size:13px;margin-top:2px}
+.gauge .gb{display:flex;gap:8px;margin-top:10px}
+.gauge .gb button{flex:1;min-height:48px;border-radius:12px;border:1px solid var(--line);background:var(--ink);color:var(--fg);font:800 24px var(--display);cursor:pointer}
+.gauge .gb button.on{background:var(--scorp);border-color:var(--scorp-hi);color:#fff}
+.gauge .gb button.on.lo{background:#e0679b;border-color:#f3a3c3}
+.gauge .gw{margin-top:10px;background:#3b1a24;border:1px solid #7a2d45;border-radius:10px;padding:8px 12px;color:#ffd5df;font-size:15px}
+.gauge.did{border-color:#5a3a91}
+.mcard .gauge{text-align:left;margin-top:8px}
+.recnote{background:#3b1a24;border:1px solid #7a2d45;border-radius:14px;padding:10px 14px;color:#ffd5df;margin:0 0 10px}
 .ckbar.did{background:var(--panel2);border:1px solid #5a3a91;color:var(--scorp-hi);box-shadow:none}
 .mdl{position:fixed;inset:0;z-index:50;background:rgba(6,4,10,.82);display:flex;align-items:center;justify-content:center;padding:16px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .mdl canvas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
@@ -199,7 +210,7 @@ details.sec{background:#050407;border-color:#262033}
   <div id="blocks" class="wrap" style="gap:12px"></div>
 
   <div class="rule"><b>Effort:</b> MAX = everything you've got. 70–80% = smooth, controlled, focused on the move.</div>
-  <div class="rule"><b>Arm check:</b> tap Check in before you throw and Check out when you finish. <b>Pain 3 or higher? Tell Coach Brooks before you throw.</b> Extra reps? Use the 7.5 oz red ball, never heavier.</div>
+  <div class="rule"><b>Arm check:</b> tap 1–5 before you throw and again before you leave (1 = bad, 5 = great). <b>A 1 or 2? Tell Coach Brooks.</b> Extra reps? Use the 7.5 oz red ball, never heavier.</div>
 
   <section class="panel" id="velo"></section>
   <section class="panel" id="pens"></section>
@@ -257,14 +268,15 @@ function render(){
   const T=TYPE[dy.type];
   $("banner").style.borderColor=T[1];
   $("banner").innerHTML=`<div class="k" style="color:${T[1]}">${DN[di]} · ${fmt(pd(dy.d))}${dy.d===today?" · Today":""}</div><div class="h">${esc(dy.title)}</div>${dy.group?`<div class="m">Your group: ${esc(dy.group)}</div>`:""}${dy.effl?`<div class="eff"><div class="v ${dy.effl==="MAX"?"mxv":""}" style="${dy.effl==="MAX"?"":"color:"+T[1]}">${dy.effl==="MAX"?"MAX":esc(dy.effl)}</div><div class="t">${dy.effl==="MAX"?"Max effort day":"Effort today"}</div></div>`:""}`;
-  const ckb=w=>{const did=store.get("ck|"+w+"|"+dy.d);return `<a class="ckbar ${did?"did":""}" data-ck="${w}" href="${CK[w]}" target="_blank" rel="noopener"><span><b>${did?"✓ Checked "+w:"✓ Check "+w}</b><small>${did?"Tap to open the form again":w==="in"?"Before you throw · how's your arm?":"Before you leave · how's your arm now?"}</small></span></a>`};
-  $("blocks").innerHTML=(dy.group?ckb("in"):"")+(dy.blocks||[]).map((b,bi)=>`<details class="sec"><summary>${esc(b.t)}</summary><div class="blk">${b.sub?`<div class="secsub">${esc(b.sub)}</div>`:""}${b.t==="Throwing"?intentHTML(dy.effl)+KEY:""}${b.items.map((it,ii)=>{
+  const ckb=w=>gaugeHTML(w,dy.d);
+  const SW=swapRec(dy),BL=SW?recBlocks():(dy.blocks||[]);
+  $("blocks").innerHTML=(SW?`<div class="recnote"><b>Recovery arm care today.</b> Your arm was a ${gget("out",prevISO(dy.d))} after yesterday. Do this instead, and tell Coach Brooks how it feels.</div>`:"")+(dy.group?ckb("in"):"")+BL.map((b,bi)=>`<details class="sec"><summary>${esc(b.t)}</summary><div class="blk">${b.sub?`<div class="secsub">${esc(b.sub)}</div>`:""}${b.t==="Throwing"?intentHTML(dy.effl)+KEY:""}${b.items.map((it,ii)=>{
     const k=D.last+"|"+dy.d+"|"+bi+"|"+ii,done=store.get(k);
     return `<div class="card ${it.big?"big":""} ${done?"done":""}" data-k="${esc(k)}"><div style="min-width:0"><div class="nm">${esc(it.n)}${it.eff?`<span class="ec ${it.eff==="MAX"?"mx":""}">${esc(it.eff)}</span>`:""}</div>${it.r||it.each?`<div class="reps">${repsHTML(it)}</div>`:""}${it.txt?`<div class="txt">${esc(it.txt)}</div>`:""}${it.note?`<div class="note">${esc(it.note)}</div>`:""}${it.k?`<div class="more">Tap for how-to</div>`:""}</div><button class="chk" aria-label="Mark ${esc(it.n)} done">✓</button>${it.k?ddHTML(D.guide[it.k],false):""}</div>`}).join("")}</div></details>`).join("")+(dy.group?ckb("out"):"")||`<div class="restbox"><b>Nothing today.</b> Rest your arm.</div>`;
   prog();
 }
 function prog(fromTap){const cs=[...document.querySelectorAll("#blocks .card")];const el=$("prog");if(!cs.length){el.hidden=true;return}el.hidden=false;const p=Math.round(cs.filter(c=>c.classList.contains("done")).length/cs.length*100);
-  {const dyc=curDay();if(fromTap&&p===100&&dyc.group&&!store.get("ck|out|"+dyc.d)&&!store.get("ckdone|"+dyc.d)){store.set("ckdone|"+dyc.d,true);setTimeout(popOut,350)}}$("progf").style.width=p+"%";$("progt").textContent=p===100?"100% done · Session complete":p+"% done"}
+  {const dyc=curDay();if(fromTap&&p===100&&dyc.group&&!gget("out",dyc.d)&&!store.get("ckdone|"+dyc.d)){store.set("ckdone|"+dyc.d,true);setTimeout(popOut,350)}}$("progf").style.width=p+"%";$("progt").textContent=p===100?"100% done · Session complete":p+"% done"}
 $("wkp").onclick=()=>{$("pinfo").hidden=!$("pinfo").hidden};
 $("today").onclick=()=>{for(let i=0;i<D.weeks.length;i++){const j=D.weeks[i].days.findIndex(x=>x.d===today);if(j>-1){wi=i;di=j;render();return}}};
 function step(n){let w=wi,d=di+n;if(d<0){if(w===0)return;w--;d=6}if(d>6){if(w===D.weeks.length-1)return;w++;d=0}wi=w;di=d;render()}
@@ -272,8 +284,8 @@ function step(n){let w=wi,d=di+n;if(d<0){if(w===0)return;w--;d=6}if(d>6){if(w===
 $("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;di=+b.dataset.i;render()});
 $("prev").onclick=()=>{if(wi>0){wi--;render()}};
 $("next").onclick=()=>{if(wi<D.weeks.length-1){wi++;render()}};
-$("blocks").addEventListener("click",e=>{const ck=e.target.closest(".ckbar");if(ck){store.set("ck|"+ck.dataset.ck+"|"+curDay().d,true);setTimeout(render,400);return}
-  const dyc=curDay();if(dyc.group&&!store.get("ck|in|"+dyc.d)&&!store.get("ckask|"+dyc.d)&&(e.target.closest(".chk")||e.target.closest(".card"))){store.set("ckask|"+dyc.d,true);popIn();return}
+$("blocks").addEventListener("click",e=>{const gb=e.target.closest(".gauge button");if(gb){gset(gb.closest(".gauge").dataset.g,curDay().d,+gb.dataset.n);render();return}
+  const dyc=curDay();if(dyc.group&&!gget("in",dyc.d)&&!store.get("ckask|"+dyc.d)&&(e.target.closest(".chk")||e.target.closest(".card"))){store.set("ckask|"+dyc.d,true);popIn();return}
   const b=e.target.closest(".chk");if(!b){const c=e.target.closest(".card");if(c&&!e.target.closest("a"))c.classList.toggle("open");return}const c=b.closest(".card");const on=!c.classList.contains("done");c.classList.toggle("done",on);store.set(c.dataset.k,on);prog(on)});
 
 function velo(){
@@ -296,13 +308,19 @@ function team(){
   el.innerHTML=`<h2>Team board</h2><div class="empty">Improvement from each player's own Nov 25 start</div>`+t.map(x=>`<div class="bar ${x.name===D.last?"me":""}"><span class="nmx">${esc(x.name)}</span><div class="track"><div class="fill" style="width:${Math.max(4,x.g/mx*100)}%"></div></div></div>`).join("");
 }
 /*PENSJS*/
-const CK={in:"https://tally.so/r/EqqNXq",out:"https://tally.so/r/RWWEDK"};
+const LOG="__LOGURL__";
+function gget(w,d){try{return +localStorage.getItem("g|"+w+"|"+d)||0}catch(e){return 0}}
+function gset(w,d,n){try{localStorage.setItem("g|"+w+"|"+d,n)}catch(e){}try{if(LOG.startsWith("https"))fetch(LOG,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({player:D.first+" "+D.last,date:d,when:w==="in"?"before":"after",n:n})})}catch(e){}}
+function gaugeHTML(w,d){const v=gget(w,d);return `<div class="gauge ${v?"did":""}" data-g="${w}"><div class="gt"><b>${w==="in"?"Arm check · before you throw":"Arm check · before you leave"}</b><small>1 = bad · 5 = great${v?" · saved":""}</small></div><div class="gb">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${v===n?"on":""} ${n<=2?"lo":""}">${n}</button>`).join("")}</div>${v&&v<=2?`<div class="gw"><b>Tell Coach Brooks${w==="in"?" before you throw":" before you leave"}.</b>${w==="out"?" Tomorrow is recovery arm care.":""}</div>`:""}</div>`}
+function prevISO(s){const d=pd(s);d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function recBlocks(){for(const W of D.weeks)for(const x of W.days)if(x.type==="rec"&&x.blocks&&x.blocks.length)return x.blocks;return []}
+function swapRec(dy){if(dy.group||dy.type==="rec")return false;const v=gget("out",prevISO(dy.d));return v>0&&v<=2}
 function curDay(){return D.weeks[wi].days[di]}
 function modal(html,cool){const m=document.createElement("div");m.className="mdl"+(cool?" cool":"");m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.innerHTML=`<div class="mcard">${html}</div>`;document.body.appendChild(m);
-  const close=()=>m.remove();m.addEventListener("click",e=>{if(e.target===m||e.target.closest(".later"))close();const a=e.target.closest(".ckbar");if(a){store.set("ck|"+a.dataset.ck+"|"+curDay().d,true);setTimeout(()=>{close();render()},300)}});
-  const a=m.querySelector(".ckbar");if(a)a.focus();return m}
-function popIn(){modal(`<div class="mh sm">Check in first</div><p>Before you start, tell Coach how your arm feels today.</p><a class="ckbar" data-ck="in" href="${CK.in}" target="_blank" rel="noopener"><span><b>✓ Check in</b><small>Takes 20 seconds</small></span></a><button class="later" type="button">I already did</button>`)}
-function popOut(){const logo=document.querySelector("header img").src;modal(`<img src="${logo}" alt=""><div class="mh">Almost done</div><p>Nice work. You got better today. One last thing.</p><a class="ckbar" data-ck="out" href="${CK.out}" target="_blank" rel="noopener"><span><b>✓ Check out</b><small>Takes 20 seconds</small></span></a><button class="later" type="button">I already did</button>`,true)}
+  const close=()=>m.remove();m.addEventListener("click",e=>{if(e.target===m||e.target.closest(".later"))close();const gb=e.target.closest(".gauge button");if(gb){gset(gb.closest(".gauge").dataset.g,curDay().d,+gb.dataset.n);setTimeout(()=>{close();render()},350)}});
+  const a=m.querySelector(".gauge button");if(a)a.focus();return m}
+function popIn(){modal(`<div class="mh sm">Arm check first</div><p>Before you start, how does your arm feel today?</p>${gaugeHTML("in",curDay().d)}<button class="later" type="button">Skip</button>`)}
+function popOut(){const logo=document.querySelector("header img").src;modal(`<img src="${logo}" alt=""><div class="mh">Almost done</div><p>Nice work. You got better today. One last thing.</p><p>How does your arm feel now?</p>${gaugeHTML("out",curDay().d)}<button class="later" type="button">Skip</button>`,true)}
 function confetti(cv){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
   const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);
   const C=["#9b6ce0","#c3a2f5","#cfccd8","#ffffff","#7c4dd6"],P=[...Array(140)].map(()=>({x:W/2+(Math.random()-.5)*80,y:H*.38,vx:(Math.random()-.5)*11,vy:-Math.random()*12-4,w:5+Math.random()*6,h:8+Math.random()*8,r:Math.random()*6,vr:(Math.random()-.5)*.3,c:C[Math.random()*C.length|0]}));

@@ -177,6 +177,8 @@ details li{margin:4px 0}
 </div>
 
 <script>
+const LOG="__LOGURL__";
+function sendG(when,d,n){try{if(n&&LOG.startsWith("https"))fetch(LOG,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({player:"Davis Johnson",date:d,when:when,n:n})})}catch(e){}}
 const START = new Date(2026,11,15), END = new Date(2027,0,11);
 const C = {W:"var(--t-heavy)",S:"var(--t-velo)",A:"var(--t-mod)",B:"var(--t-light)",R:"var(--t-arm)",L:"var(--t-sun)"};
 const NAMES = {W:"Throwdowns",S:"All bases",A:"Catch / long toss",B:"Easy catcher",R:"Arm care",L:"Light arm care"};
@@ -403,8 +405,8 @@ function histHTML(){
 document.addEventListener("click",e=>{
   const w = e.target.closest(".wk"); if(w){wk=+w.dataset.w; sel=PLAN.find(p=>WEEKIDX(p[0])===wk)[0]; render(); return}
   const d = e.target.closest(".d"); if(d){sel=d.dataset.d; render(); return}
-  const f = e.target.closest("[data-feel]"); if(f){const n=+f.dataset.feel; feel[sel]=feel[sel]===n?0:n; store.set("feel",feel); render(); renderTop(); return}
-  const a = e.target.closest("[data-after]"); if(a){const n=+a.dataset.after; after[sel]=after[sel]===n?0:n; store.set("after",after); render(); return}
+  const f = e.target.closest("[data-feel]"); if(f){const n=+f.dataset.feel; feel[sel]=feel[sel]===n?0:n; store.set("feel",feel); sendG("before",sel,feel[sel]); render(); renderTop(); return}
+  const a = e.target.closest("[data-after]"); if(a){const n=+a.dataset.after; after[sel]=after[sel]===n?0:n; store.set("after",after); sendG("after",sel,after[sel]); render(); return}
   const it = e.target.closest(".item"); if(it){
     const b=it.dataset.b, i=+it.dataset.i;
     checks[sel]=checks[sel]||{}; const c=checks[sel][b]||[]; c[i]=!c[i]; checks[sel][b]=c; store.set("checks",checks); render(); renderTop();
