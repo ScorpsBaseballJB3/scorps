@@ -27,7 +27,7 @@ Public repo, so no health or pay info here.
 ## Pitcher Showdowns (rotate each session, never the same as last session)
 - Throws: **10** (Dec 5–19) → **12** (Dec 23–Jan 9) → **14** (Jan 13 on, max).
 - Page picks the target hole at random; a tracker taps what happened.
-1. **Strike Out the Side** — batter starts 1–1; random called hole; hit any hole = strike, miss = ball; target = its hole number, other box = 1, off the bar or miss = ball; 2 strikes = K (bank points), 2 balls = walk (lose them). Keep going until throws are used.
+1. **Strike Out the Side** — batter starts 1–1; random called hole; hit any hole = strike, miss = ball; target = its hole number, other box = 1, off either side bar = strike worth 1, miss = ball; 2 strikes = K (bank points), 2 balls = walk (lose them). Keep going until throws are used.
 2. **Same Spot ×3** — random hole, 3 throws, repeat; last throw is "call your shot". Hit = hole value; 3 in a row doubles that round.
 3. **Good Miss** — random hole each throw. Hit = hole value, touching hole = 1, else 0.
 
