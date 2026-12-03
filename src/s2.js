@@ -89,6 +89,11 @@ function transform(){
   });
 }
 transform();
+// first bullpen (Jan 6) = 15 pitches for everyone
+D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d!==PENDAY)return;(dy.blocks||[]).forEach(b=>b.items.forEach(i=>{if(/^Bullpen/.test(i.n))i.txt="5 warm-up + 15 pitches"}))});
+// Doucet: home arm care same sets as everyone (undo his extra set)
+if(D.last==="Doucet")D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d<"2026-12-03")return;(dy.blocks||[]).forEach(b=>{if(b.t!=="Arm care")return;
+  b.items.forEach(i=>{if(["Band external rotation","Band internal rotation","Band wrist flexion and extension"].includes(i.n))i.txt=i.txt.replace(/^(\d) ×/,(m,n)=>(Math.max(1,+n-1))+" ×")})})});
 
 // ---------- UI: numbered steps, icons, intent, auto-next, Showdown
 const ICON={"Warm-up":"🔥","Throwing":"⚾","Throwing · finish":"⚾","The Showdown":"🎯","Recovery":"🧊","Recovery routine":"🧊","Arm care":"💪","Light mobility":"🧘","Med ball":"🏋️","Med ball tests":"🏋️","Day 1 check-in":"📋"};
