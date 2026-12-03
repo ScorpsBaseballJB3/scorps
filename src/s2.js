@@ -67,14 +67,14 @@ function transform(){
       const left=target-(rev?cnt(rev):0);
       const per=Math.max(2,Math.round(left/(3*(D.nogray?3:3))));
       const [a,b]=BLOCKS[blockFor(dy.d)];
-      newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},{n:G[a].name,r:cyc(per),k:a,eff:"70–80%"},{n:G[b].name,r:cyc(per),k:b,eff:"70–80%"}].filter(Boolean);
+      const bump=r=>r.map((x,i)=>[x[0]+(D.nogray?(i?2:1):1),x[1]]);
+      const last=sat?bump:(r=>r);
+      newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},{n:G[a].name,r:last(cyc(per)),k:a,eff:"70–80%"},{n:G[b].name,r:last(cyc(per)),k:b,eff:"70–80%"}].filter(Boolean);
     }
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
     let main=[...newP,...net];
-    if(sat&&!isC){
-      if(D.last==="Tesa")main.push({n:"Pick one: 9-box or outfield",txt:"Pitcher: 9-box · 12 throws · 50 ft  —or—  Outfield: 10 crow-hop throws into the net",note:"Your call today. Tell Coach which.",eff:"70–80%",k:"nbox"});
-      else main.push({n:"9-box command",txt:"12 throws · 50 ft",note:"Pick a hole before every throw.",eff:"70–80%",k:"nbox"});
-    }
+    if(sat&&!isC&&!showdownDay)main.push({n:"9-box command",txt:"12 throws · 50 ft",note:"Pick a hole before every throw.",eff:"70–80%",k:"nbox"});
+    if(sat&&D.last==="Tesa")main.push({n:"Outfield option",txt:"Playing outfield today? 10 crow-hop throws into the net instead of the Showdown",note:"Your call. Tell Coach which.",eff:"Build to 90%",k:"ofo"});
     thr.items=main;
     const out=[];
     blocks.forEach(b=>{out.push(b);if(b===thr){

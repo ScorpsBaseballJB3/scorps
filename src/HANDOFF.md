@@ -5,7 +5,7 @@ Public repo, so no health or pay info here.
 ## Saturday / Wednesday session flow (from Sat Dec 5)
 1. Plyos (new drill block, see below). Rebounders moved to Recovery (not counted as throws).
 2. Net throws building up.
-3. 9-box command: 12 throws from **50 ft** for everyone.
+3. (9-box command dropped on Showdown days — the Showdown is the 9-box work. Saturday plyos: trimmed 12, half (6) added back to the last two drills.)
 4. **The Showdown** (competition). No net throws after it.
 - Plyo reps trimmed so total throws stay about the same (only the Showdown throws are extra).
 - Showdown runs **both Wed and Sat through Jan 2**. From **Wed Jan 6 everyone throws bullpens** (2nd session in January), and the Showdown moves to Saturdays only.
