@@ -259,17 +259,16 @@ const ARM_LIGHT = [
   ["Easy walk","10–15 min","Optional"]
 ];
 const WARM = [
-  ["Reverse throws (1 lb)","×10","Into the wall"],
-  ["Pivot picks (1 lb or 450 g)","×10",""],
-  ["Half-kneel throws (350 g)","×10","Throwing knee down, chest to the wall"],
-  ["Pop-up throws (350 g)","×8","From full stance: pop, align, throw"],
-  ["Knee throws (225 g)","×8","Easy, quick arm"]
+  ["Reverse throws (1 lb)","×5","Into the wall"],
+  ["Pivot picks (1 lb or 450 g)","×5",""],
+  ["Half-kneel throws (350 g)","×5","Throwing knee down, chest to the wall"],
+  ["Pop-up throws (350 g)","×5","From full stance: pop, align, throw"]
 ];
 document.getElementById("warmlist").innerHTML = WARM.map(a=>`<li><b>${a[0]}</b> — ${a[1]}${a[2]?` · ${a[2]}`:""}</li>`).join("");
 
 // ---------- Throwing ----------
 const EASY = (catchN, kn, pu, pct) => ({items:[
-  ["Catch play 60–120 ft", catchN+" throws","Easy, quick catcher release"],
+  ["Catch play 60–90 ft", catchN+" throws","Easy, quick catcher release"],
   ["Knee throws (225 g)", "×"+kn, pct+", into the wall"],
   ["Pop-up throws (350 g)", "×"+pu, pct+", from full stance"]],
   alt:"Everything into a net or the plyo wall from 45–60 ft."});
@@ -277,35 +276,35 @@ const EASY = (catchN, kn, pu, pct) => ({items:[
 const WEEKS = [
  {name:"Re-entry", dates:"Dec 15–20", sum:"Easing back in. 3 short throw days. No throwdowns, no long toss, nothing past 70%. Distance builds a little each day: 90 ft Wednesday, 120 ft by Saturday.",
   byDate:{
-   "2026-12-16":{items:[["Catch play building to 90 ft","~30 throws","Start at 30 ft. Back up only when it feels easy. 60% max."],["Quick-release throws at 60 ft","×10","Catcher release, 50%"]],
-     alt:"Net: 30 easy throws from 30 → 60 ft, then 10 quick-release throws at 50%."},
-   "2026-12-19":{items:[["Catch play building to 120 ft","~35 throws","Arc, 60–70%. Stop early if it doesn't feel good."],["Quick-release throws at 60 ft","×10","60%"]],
-     alt:"Net: 35 easy throws from 30 → 60 ft, then 10 quick-release throws at 60%."}},
-  B:{items:[["Catch play 45–75 ft","25 throws","Easy"],["Knee throws (225 g)","×8","50%, into the wall"],["Pop-up throws (350 g)","×8","50%, from full stance"]],
+   "2026-12-16":{items:[["Catch play building to 90 ft","~25 throws","Start at 30 ft. Back up only when it feels easy. 60% max."],["Quick-release throws at 60 ft","×8","Catcher release, 50%"]],
+     alt:"Net: 25 easy throws from 30 → 60 ft, then 8 quick-release throws at 50%."},
+   "2026-12-19":{items:[["Catch play building to 120 ft","~30 throws","Arc, 60–70%. Stop early if it doesn't feel good."],["Quick-release throws at 60 ft","×8","60%"]],
+     alt:"Net: 30 easy throws from 30 → 60 ft, then 8 quick-release throws at 60%."}},
+  B:{items:[["Catch play 45–75 ft","20 throws","Easy"],["Knee throws (225 g)","×6","50%, into the wall"],["Pop-up throws (350 g)","×6","50%, from full stance"]],
      alt:"Everything into a net or the plyo wall from 45 ft."}},
  {name:"Build", dates:"Dec 21–27", sum:"4 throw days now. Monday long toss, Wednesday first throwdowns at 70%, Thursday easy, Saturday all-bases day at 70–80%. Christmas is light arm care only.",
-  A:{items:[["Long toss out to 150 ft","~40 throws","Arc on the way out"],["Come back in easy","×10","70%"]],
-     alt:"Net: 35 throws from 60 ft at 60–70%."},
-  W:{items:[["Catch play to 120 ft","30 throws",""],["Throwdowns to 2B","6 at 70%","First ones back. Clean footwork, no clock."]],
+  A:{items:[["Long toss out to 150 ft","30 throws","Arc on the way out"],["Come back in easy","×6","70%"]],
+     alt:"Net: 30 throws from 60 ft at 60–70%."},
+  W:{items:[["Catch play to 120 ft","20–25 throws","Just enough to get loose"],["Throwdowns to 2B","6 at 70%","First ones back. Clean footwork, no clock."]],
      alt:"Throwdowns from the crouch into a net 60+ ft away. Film from the side to check footwork."},
-  B:EASY(35,10,8,"60%"),
-  S:{items:[["Catch play to 120 ft","30 throws",""],["Plyos from the crouch: 450 g","×5 at 70%","Into the wall"],["Plyos from the crouch: 350 g","×5 at 75%",""],["Throws to 3B","×3 at 75%",""],["Back-picks to 1B","×3 at 75%",""]],
+  B:EASY(20,6,6,"60%"),
+  S:{items:[["Catch play to 120 ft","20–25 throws","Just enough to get loose"],["Plyos from the crouch: 450 g","×5 at 70%","Into the wall"],["Plyos from the crouch: 350 g","×5 at 75%",""],["Throws to 3B","×3 at 75%",""],["Back-picks to 1B","×3 at 75%",""]],
      alt:"Plyos into the wall the same. Base throws into a net from the crouch, 60+ ft."}},
  {name:"Build up", dates:"Dec 28 – Jan 3", sum:"Intent comes up to 85–90%. Throwdowns get timed. Saturday adds knee throws to 2B.",
-  A:{items:[["Long toss out to 180–210 ft","~45 throws","Arc on the way out"],["Come back in easy","×10","70%"]],
-     alt:"Net: 40 throws from 60 ft at 70%."},
-  W:{items:[["Catch play to 120 ft","35 throws",""],["Throwdowns to 2B","8 at 85–90%","Time 3 of them"]],
+  A:{items:[["Long toss out to 180–210 ft","30 throws","Arc on the way out"],["Come back in easy","×6","70%"]],
+     alt:"Net: 30 throws from 60 ft at 70%."},
+  W:{items:[["Catch play to 120 ft","20–25 throws","Just enough to get loose"],["Throwdowns to 2B","8 at 85–90%","Time 3 of them"]],
      alt:"Throwdowns into the net, filmed. Time mitt pop to release on a stopwatch app.", log:true},
-  B:EASY(40,10,10,"60%"),
-  S:{items:[["Catch play to 120 ft","35 throws",""],["Plyos from the crouch: 450 g","×5 at 85%",""],["Plyos from the crouch: 350 g","×5 at 85–90%",""],["Throws to 3B","×3 at 85–90%",""],["Back-picks to 1B","×3 at 85–90%",""],["Knee throws to 2B","×2 at 85%",""]],
+  B:EASY(20,6,6,"60%"),
+  S:{items:[["Catch play to 120 ft","20–25 throws","Just enough to get loose"],["Plyos from the crouch: 450 g","×5 at 85%",""],["Plyos from the crouch: 350 g","×5 at 85–90%",""],["Throws to 3B","×3 at 85–90%",""],["Back-picks to 1B","×3 at 85–90%",""],["Knee throws to 2B","×2 at 85%",""]],
      alt:"Plyos into the wall the same. Base throws into a net from the crouch.", log:true}},
  {name:"Peak", dates:"Jan 4–11", sum:"Back to school and your hardest week: 100% throwdowns Wednesday, 95–100% all-bases day Saturday. The day Notre Dame throwing starts, switch to their plan.",
-  A:{items:[["Long toss out to max distance","~45 throws","As far as the arm wants with arc"],["Come back in easy","×10","70%"]],
-     alt:"Net: 40 throws from 60 ft at 70–80%."},
-  W:{items:[["Catch play to 120 ft","40 throws",""],["Throwdowns to 2B","10 at 100%","Game speed. Time every one. Full rest between."]],
+  A:{items:[["Long toss out to max distance","30 throws","As far as the arm wants with arc"],["Come back in easy","×6","70%"]],
+     alt:"Net: 30 throws from 60 ft at 70–80%."},
+  W:{items:[["Catch play to 120 ft","20–25 throws","Just enough to get loose"],["Throwdowns to 2B","10 at 100%","Game speed. Time every one. Full rest between."]],
      alt:"Throwdowns into the net, filmed and timed.", log:true},
-  B:EASY(45,12,12,"60%"),
-  S:{items:[["Catch play to 120 ft","40 throws",""],["Plyos from the crouch: 450 g","×5 at 95–100%",""],["Plyos from the crouch: 350 g","×5 at 95–100%",""],["Throws to 3B","×4 at 100%",""],["Back-picks to 1B","×4 at 100%",""],["Knee throws to 2B","×2 at 95%",""]],
+  B:EASY(20,6,6,"60%"),
+  S:{items:[["Catch play to 120 ft","20–25 throws","Just enough to get loose"],["Plyos from the crouch: 450 g","×5 at 95–100%",""],["Plyos from the crouch: 350 g","×5 at 95–100%",""],["Throws to 3B","×4 at 100%",""],["Back-picks to 1B","×4 at 100%",""],["Knee throws to 2B","×2 at 95%",""]],
      alt:"Plyos into the wall the same. Base throws into a net from the crouch, filmed.", log:true}}
 ];
 
@@ -378,8 +377,8 @@ let openHow=new Set();
 
 // ---------- 10% throw cut (6 or under stays)
 function cutN(n){ if(n<=6) return n; const x=n*0.9; return n>=20?Math.floor(x/5)*5:Math.floor(x/2)*2; }
-function cutText(t){ return String(t||"").replace(/(×|~)?(\d+)(?=( easy)? throws|\b)/, (m,pre,d)=> (pre||"")+cutN(+d)); }
-function cutAlt(t){ return String(t||"").replace(/(\d+)(?=( easy| quick-release)? throws)/g,(m,d)=>cutN(+d)).replace(/×(\d+)/g,(m,d)=>"×"+cutN(+d)); }
+function cutText(t){ return String(t||""); }
+function cutAlt(t){ return String(t||""); }
 function cutItems(items,wi){ return items.map(it=>{
   if(/^Throwdowns to 2B/.test(it[0]) && wi>=1){ return [it[0], "6–8"+(pctOf(it[1])?" at "+pctOf(it[1]):""), it[2]]; }
   return [it[0], cutText(it[1]), it[2]];
