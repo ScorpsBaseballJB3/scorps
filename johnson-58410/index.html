@@ -153,6 +153,10 @@ details.step .chev{color:var(--scorp-hi);font:800 22px var(--display);width:14px
 details.step[open] .chev{transform:rotate(90deg)}
 details.step>.body{border-top:1px solid var(--line)}
 .how2 h3{font:800 18px var(--display);text-transform:uppercase;margin:10px 0 4px;color:var(--scorp-hi)}
+.htb{margin-left:8px;background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:1px 9px;font:700 12px var(--body);cursor:pointer;vertical-align:2px}
+.htb[aria-expanded=true]{border-color:var(--scorp);color:var(--scorp-hi)}
+.htx{margin-top:8px;background:var(--ink);border:1px solid var(--line);border-left:3px solid var(--scorp);border-radius:10px;padding:8px 10px;font-size:14px;color:var(--silver);line-height:1.4}
+.htx b{color:var(--scorp-hi)}
 .stack{display:flex;flex-direction:column;gap:12px;margin-top:12px}
 </style>
 </head>
@@ -187,6 +191,8 @@ details.step>.body{border-top:1px solid var(--line)}
       <li>Sore is fine. Sharp or pinching pain is not. Stop, do arm care only, and text Coach Brooks.</li>
       <li>Long toss: arc on the way out. Stop going farther when the throws stop carrying, not at a set number.</li>
       <li>Missed a day? Don't double up. Pick up where you are.</li>
+      <li>Throwdowns are 6–8. Stop at 6 if your pop time slows or the arm feels off.</li>
+      <li>Tap <b>How</b> on any drill for a quick how-to.</li>
       <li>The day Notre Dame team throwing starts, follow their plan. Keep the daily arm care.</li>
     </ul>
     <h3>Intent</h3>
@@ -332,6 +338,53 @@ function lightWhy(d){
   return null;
 }
 
+
+// ---------- how-tos (text)
+const HOWTO=[
+ [/^Band ER \+ IR at 0°/,"Elbow at your side, towel-roll width from your ribs. ER: rotate the band out. IR: face the other way and rotate in.","Elbow stays pinned. Slow both ways."],
+ [/^Band ER at 0°/,"Band at elbow height, elbow at your side bent 90°. Rotate your hand out away from your belly, then back slow.","Elbow glued to your side. Don't lean back."],
+ [/^Eccentric band ER/,"Same setup as band ER. Rotate out at normal speed, then take a full 3 seconds coming back in.","The slow way back is the work. Fight the band."],
+ [/^Band IR at 0°/,"Band at elbow height, elbow at your side bent 90°. Rotate your hand in across your belly, then back slow.","Shoulder stays down. No shrug."],
+ [/^Band ER at 90°/,"Elbow up at shoulder height, bent 90°, like your throwing position. Rotate your hand up and back, then down slow.","Elbow stays level. Don't arch your back."],
+ [/^90\/90 holds/,"Arm in the 90/90 throwing position with the band pulling forward. Hold still for the time.","Shoulder blade back and down. No shaking or shrugging.","Stop if: you feel pinching in the front of the shoulder."],
+ [/^Prone Y's/,"Lie face down on a bench or floor. Raise straight arms into a Y, then a T, then a W (elbows bent). Thumbs up.","Squeeze shoulder blades first, then lift. Light is fine."],
+ [/^Side-lying ER/,"Lie on your non-throwing side, towel under your throwing elbow. Rotate the dumbbell up, then 3 seconds down.","Elbow stays on the towel. Small, smooth motion."],
+ [/^Band rows/,"Band anchored at chest height. Pull elbows back, squeezing shoulder blades, then slow back.","Chest up, shoulders down. Squeeze for 1 second."],
+ [/^Scap push-ups/,"Push-up position, arms straight. Let your chest sink between your shoulder blades, then push the floor away to round your upper back.","Arms never bend. Only the shoulder blades move."],
+ [/^Forearm/,"Seated, forearm on your thigh. Wrist curls palm up, reverse curls palm down, then hold a hammer and rotate side to side.","Slow and full range. Forearm strength protects the elbow."],
+ [/^T-spine open books/,"Lie on your side, knees bent at 90°, arms straight in front. Rotate your top arm open across to the other side and follow it with your eyes.","Knees stay together. Breathe out as you open."],
+ [/^Hip 90\/90 switches/,"Sit with both knees bent at 90°, one in front, one to the side. Rotate both knees to switch sides without using your hands.","Sit tall. Catchers need these hips loose."],
+ [/^Band pull-aparts/,"Arms straight at chest height. Pull the band apart to your chest, then slow back.","Squeeze shoulder blades. Don't shrug."],
+ [/^Doorway chest stretch/,"Forearms on the door frame at shoulder height. Step through until you feel a stretch across your chest.","Easy stretch, not a crank. Breathe."],
+ [/^Wall slides/,"Back and forearms on the wall. Slide your arms up overhead, then back down.","Low back stays on the wall. Slow."],
+ [/^Easy walk/,"Just walk. Gets blood moving and helps recovery.","Easy pace."],
+ [/^Reverse throws/,"Face away from the wall, ball in both hands. Rotate and throw it back over your throwing shoulder into the wall.","Let the arm decelerate all the way through. Smooth, not violent."],
+ [/^Pivot picks/,"Throwing arm out in front, ball in hand. Turn and pivot your back foot, lift the ball up into your arm path, and throw into the wall.","Clean arm path. Ball goes straight up and back, not around."],
+ [/^Half-kneel throws/,"Throwing-side knee down, chest facing the wall. Throw with just your trunk and arm.","Rotate through your chest. Finish over your front knee."],
+ [/^Pop-up throws/,"Start in your full catcher stance. Pop up, line up your feet and shoulders, and throw into the wall.","Same footwork as a throwdown. Quick feet, then arm."],
+ [/^Knee throws/,"On both knees (or throwing knee down) like back-picking from the knees. Quick catch-and-throw into the wall.","Fast transfer, short arm. All upper body."],
+ [/^Catch play/,"Easy catch with a partner. Start close and back up as your arm loosens.","Quick catcher release on every throw. Hit his chest."],
+ [/^Quick-release throws/,"Catch it, transfer fast and throw to a partner 60 ft away.","Transfer speed matters more than how hard."],
+ [/^Long toss/,"Back up gradually with arc on your throws. Go as far as the arm wants.","Stop going back when throws stop carrying. Don't force distance.","Stop if: the arm feels tight or heavy."],
+ [/^Come back in easy/,"Walk back in toward your partner, throwing on a line.","Stay at the % shown. This isn't pull-downs."],
+ [/^Throwdowns to 2B/,"From full stance: catch, transfer, footwork, throw to 2B. Do 6. Go to 8 only if they still feel sharp.","Quick feet, quick hands. Throw through the bag. Full rest between.","Stop at 6 if your pop time slows or the arm feels off."],
+ [/^Plyos from the crouch/,"From your catcher stance, pop up and throw the plyo into the wall with throwdown footwork.","Same move as a real throwdown. Intent on the release."],
+ [/^Throws to 3B/,"From your stance, clear the hitter, step and throw to 3B.","Short, quick step. Throw through the bag."],
+ [/^Back-picks to 1B/,"From your stance (or knees), throw behind the runner to 1B.","Quick feet, low throw on the bag."],
+ [/^Knee throws to 2B/,"From your knees, catch and throw to 2B.","All upper body. Quick transfer."]
+];
+function howFor(name){const h=HOWTO.find(x=>x[0].test(name));return h?h.slice(1):null}
+let openHow=new Set();
+
+// ---------- 10% throw cut (6 or under stays)
+function cutN(n){ if(n<=6) return n; const x=n*0.9; return n>=20?Math.floor(x/5)*5:Math.floor(x/2)*2; }
+function cutText(t){ return String(t||"").replace(/(×|~)?(\d+)(?=( easy)? throws|\b)/, (m,pre,d)=> (pre||"")+cutN(+d)); }
+function cutAlt(t){ return String(t||"").replace(/(\d+)(?=( easy| quick-release)? throws)/g,(m,d)=>cutN(+d)).replace(/×(\d+)/g,(m,d)=>"×"+cutN(+d)); }
+function cutItems(items,wi){ return items.map(it=>{
+  if(/^Throwdowns to 2B/.test(it[0]) && wi>=1){ return [it[0], "6–8"+(pctOf(it[1])?" at "+pctOf(it[1]):""), it[2]]; }
+  return [it[0], cutText(it[1]), it[2]];
+});}
+
 function blocksFor(date){
   const ty = typeOf(date); if(!ty) return [];
   if(ty==="R") return [{id:"arm",title:"Arm care",meta:"~20 min",items:ARM_FULL,arm:true}];
@@ -342,8 +395,8 @@ function blocksFor(date){
                   : ((w.byDate&&w.byDate[date]) || w[ty]);
   return [
     {id:"pre",title:"Arm care",meta:"~8 min",items:ARM_PRE,arm:true},
-    ...(light?[]:[{id:"warm",title:"Plyo wall drills",meta:ty==="B"?"~5 min":"~8 min",items:ty==="B"?WARM.slice(0,3):WARM,pct:ty==="B"?"50%":["50%","60%","70%","75%"][WEEKIDX(date)]}]),
-    {id:"throw",title:light?"Light version":"Throwing",meta:"",items:t.items,alt:t.alt,log:!light&&t.log,pct:light?"50%":null},
+    ...(light?[]:[{id:"warm",title:"Plyo wall drills",meta:ty==="B"?"~5 min":"~8 min",items:cutItems(ty==="B"?WARM.slice(0,3):WARM,WEEKIDX(date)),pct:ty==="B"?"50%":["50%","60%","70%","75%"][WEEKIDX(date)]}]),
+    {id:"throw",title:light?"Light version":"Throwing",meta:"",items:cutItems(t.items,WEEKIDX(date)),alt:cutAlt(t.alt),log:!light&&t.log,pct:light?"50%":null},
     {id:"post",title:"Arm care · after",meta:"~5 min",items:ARM_POST,arm:true}
   ];
 }
@@ -402,10 +455,13 @@ function itemPct(it,bp,ty){
   return null;
 }
 function itemHTML(b,i,it,on,p,dp){
+  const hk=b+"|"+i, H=howFor(it[0]), hopen=openHow.has(hk);
+  const hbtn = H?`<button class="htb" type="button" data-how="${hk}" aria-expanded="${hopen}">How</button>`:"";
+  const hbox = H&&hopen?`<div class="htx">${H[0]}<br><b>Cue:</b> ${H[1]}${H[2]?`<br><b>${H[2].startsWith("Stop")?"":"Note: "}</b>${H[2]}`:""}</div>`:"";
   const chip = p && p!==dp ? `<span class="pct" style="--pc:${pcol(p)}">${p}</span>` : "";
   const how = cleanHow(it[2]);
   const rest = needsRest(it,p) ? `<button class="rest" type="button">Rest 30s</button>` : "";
-  return `<div class="item${on?" on":""}" data-b="${b}" data-i="${i}"><div class="box">${on?"✓":""}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline"><div class="what">${it[0]}${chip}</div><div class="dose">${cleanDose(it[1])}</div></div>${how?`<div class="how">${how}</div>`:""}${rest}</div></div>`;
+  return `<div class="item${on?" on":""}" data-b="${b}" data-i="${i}"><div class="box">${on?"✓":""}</div><div style="flex:1;min-width:0"><div style="display:flex;align-items:baseline"><div class="what">${it[0]}${chip}${hbtn}</div><div class="dose">${cleanDose(it[1])}</div></div>${how?`<div class="how">${how}</div>`:""}${rest}${hbox}</div></div>`;
 }
 let openSteps = new Set(), openFor = null;
 function stepHTML(key,num,title,meta,inner,done){
@@ -414,7 +470,7 @@ function stepHTML(key,num,title,meta,inner,done){
 function renderDay(){
   const ty = typeOf(sel), el = document.getElementById("day");
   if(!ty){el.innerHTML="";return}
-  if(openFor!==sel){openSteps=new Set();openFor=sel}
+  if(openFor!==sel){openSteps=new Set();openHow=new Set();openFor=sel}
   const dt = parse(sel), col = C[ty], dp = dayPct(sel);
   let h = `<div class="dhead"><div><span class="tag" style="--c:${col}">${NAMES[ty]}</span><div class="t" style="margin-top:6px;color:${col}">${DOW[dt.getDay()]} ${MON[dt.getMonth()]} ${dt.getDate()}</div><div class="dt2">Week ${WEEKIDX(sel)+1}</div></div>${dp?`<div class="ipill" style="--pc:${pcol(dp)}"><div class="v">${dp}</div><div class="k">${ilabel(dp)} intent</div></div>`:""}</div><div class="stack">`;
   const notes = {"2026-12-15":"Welcome home. Arm care only today. Throwing starts tomorrow.","2026-12-24":"Christmas Eve. Short and easy, then enjoy the night.","2026-12-25":"Merry Christmas. Light arm care only.","2027-01-04":"Travel day. Get the arm care in whenever you can.","2027-01-11":"Last day. From here, follow Notre Dame's plan and keep the daily arm care."};
@@ -460,6 +516,7 @@ document.addEventListener("click",e=>{
   const w = e.target.closest(".wk"); if(w){wk=+w.dataset.w; sel=PLAN.find(p=>WEEKIDX(p[0])===wk)[0]; render(); return}
   const d = e.target.closest(".d"); if(d){sel=d.dataset.d; render(); return}
   const r = e.target.closest(".rest"); if(r){startRest(r); return}
+  const hb = e.target.closest("[data-how]"); if(hb){const k=hb.dataset.how; openHow.has(k)?openHow.delete(k):openHow.add(k); renderDay(); return}
   const f = e.target.closest("[data-feel]"); if(f){const n=+f.dataset.feel; feel[sel]=feel[sel]===n?0:n; store.set("feel",feel); sendG("before",sel,feel[sel]); if(feel[sel]) advance("gb"); render(); renderTop(); return}
   const a = e.target.closest("[data-after]"); if(a){const n=+a.dataset.after; after[sel]=after[sel]===n?0:n; store.set("after",after); sendG("after",sel,after[sel]); if(after[sel]) openSteps.delete("ga"); render(); return}
   const it = e.target.closest(".item"); if(it){
