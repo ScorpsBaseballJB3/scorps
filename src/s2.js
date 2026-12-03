@@ -74,6 +74,7 @@ function transform(){
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
     net.forEach(x=>{if(x.eff&&x.note)x.note=x.note.replace(/build (?:up )?to \d+%( effort)?/i,x.eff.replace(/^Build/,"build"))});
     if(sat&&D.last==="Doucet"&&net.some(x=>/^Long toss/.test(x.n))){for(let k=net.length-1;k>=0;k--)if(/^Net throws/.test(net[k].n))net.splice(k,1)}
+    if(D.last==="Doucet")net.forEach(x=>{if(/^Long toss/.test(x.n)){x.n="Net throws";x.k="net";x.txt="8–10 throws";x.note="90 ft into the net · build to "+(x.eff||"75–85%")}});
     let main=[...newP,...net];
     if(sat&&!isC&&!showdownDay)main.push({n:"9-box command",txt:"12 throws · 50 ft",note:"Pick a hole before every throw.",eff:"70–80%",k:"nbox"});
     if(sat&&D.last==="Tesa")main.push({n:"Outfield option",txt:"Playing outfield today? 10 crow-hop throws into the net instead of the Showdown",note:"Your call. Tell Coach which.",eff:"Build to 90%",k:"ofo"});
