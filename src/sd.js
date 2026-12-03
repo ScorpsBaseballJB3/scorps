@@ -3,7 +3,7 @@
 (function(){
 const VAL=[2,3,4,5,1,6,7,8,9];               // keypad positions -> points (middle = 1)
 const P_GAMES=[
- {id:"sos",name:"Strike Out the Side",rule:"Each batter starts 1–1. Hit the target = 3 points. Any other box = 1. Off the bar or a miss = 0 (a ball). 2 strikes = K and you bank the batter's points. 2 balls = walk, 0."},
+ {id:"sos",name:"Strike Out the Side",rule:"Each batter starts 1–1. Hit the target = its number. Any other box = 1. Off the bar or a miss = a ball. 2 strikes = K and you bank the batter's points. 2 balls = walk, and he loses them."},
  {id:"ss3",name:"Same Spot ×3",rule:"3 throws at the same called hole, then a new hole. A hit scores the hole's number. Hit all 3 and that round doubles. Leftover throws are \"call your shot.\""},
  {id:"gm",name:"Good Miss",rule:"New hole called every throw. Hit it = its number. Hit a hole touching it = 1. Anything else = 0."}];
 const C_GAMES=[
@@ -53,7 +53,7 @@ function score(st){
   }
   let ks=0,bat=1,strikes=1,balls=1,bp=0;
   if(st.game==="sos"){
-    r.forEach((x,i)=>{if(typeof x==="number"){strikes++;bp+=(x===st.called[i]?3:1);if(strikes>=3){s+=bp;ks++;bat++;strikes=1;balls=1;bp=0}}
+    r.forEach((x,i)=>{if(typeof x==="number"){strikes++;bp+=(x===st.called[i]?VAL[x]:1);if(strikes>=3){s+=bp;ks++;bat++;strikes=1;balls=1;bp=0}}
       else{balls++;if(balls>=3){bat++;strikes=1;balls=1;bp=0}}});
   }
   return {score:s,hits:r.filter(x=>typeof x==="number").length,ks,bat,strikes,balls,bp};
