@@ -46,7 +46,7 @@ function transform(){
     // bullpens: everyone starts Jan 6; nothing before
     let hadPen=false;
     if(dy.d<PENDAY){hadPen=items.some(x=>/^Bullpen/.test(x.n));items=items.filter(x=>!/^Bullpen|^Pulldowns/.test(x.n));if(/bullpen/i.test(dy.title))dy.title=dy.title.replace(/bullpen/i,"Showdown");
-      items.forEach(x=>{if(x.note&&/bullpen/i.test(x.note))x.note=x.note.replace(/,? ?then go to the bullpen\.?/i,".");if(hadPen&&/^Net throws/.test(x.n))x.txt="10 throws"})}
+      items.forEach(x=>{if(x.note&&/bullpen/i.test(x.note))x.note=x.note.replace(/,? ?then go to the bullpen\.?/i,".");if(hadPen&&/^Net throws/.test(x.n))x.txt="10–12 throws"})}
     if(dy.d===PENDAY&&D.last!=="Campion"&&!items.some(x=>/^Bullpen/.test(x.n))){
       items.push({n:"Bullpen",txt:"5 warm-up + 10 pitches",note:"Into the 9-hole net. First 5 fastballs on the radar.",big:true,eff:"75–80%",k:"pen"})}
     const showdownDay=Showdown.isSession(dy.d);
@@ -74,9 +74,8 @@ function transform(){
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
     net.forEach(x=>{if(x.eff&&x.note)x.note=x.note.replace(/build (?:up )?to \d+%( effort)?/i,x.eff.replace(/^Build/,"build"))});
     if(sat&&D.last==="Doucet"&&net.some(x=>/^Long toss/.test(x.n))){for(let k=net.length-1;k>=0;k--)if(/^Net throws/.test(net[k].n))net.splice(k,1)}
-    if(D.last==="Doucet")net.forEach(x=>{if(/^Long toss/.test(x.n)){x.n="Net throws";x.k="net";x.txt="8–10 throws";x.note="90 ft into the net · build to "+(x.eff||"75–85%")}});
-    if(D.last==="Kelley")net.forEach(x=>{if(/^Net throws/.test(x.n)&&x.txt==="15 throws")x.txt="10 throws"});
-    if(sat)net.forEach(x=>{if(/^Net throws/.test(x.n)){x.txt="8–10 throws";x.note="90 ft into the net · "+(x.eff?x.eff.replace(/^Build/,"build"):"build to 75–85%").replace(/^(\d)/,"build to $1")}});
+    if(D.last==="Doucet")net.forEach(x=>{if(/^Long toss/.test(x.n)){x.n="Net throws";x.k="net";x.txt="10–12 throws";x.note="90 ft into the net · build to "+(x.eff||"75–85%")}});
+    net.forEach(x=>{if(/^Net throws/.test(x.n)){x.txt="10–12 throws";x.note="90 ft into the net · "+(x.eff?x.eff.replace(/^Build/,"build"):"build to 75–85%").replace(/^(\d)/,"build to $1")}});
     let main=[...newP,...net];
     if(sat&&!isC&&!showdownDay)main.push({n:"9-box command",txt:"12 throws · 50 ft",note:"Pick a hole before every throw.",eff:"70–80%",k:"nbox"});
     if(sat&&D.last==="Tesa")main.push({n:"Outfield option",txt:"Playing outfield today? 10 crow-hop throws into the net instead of the Showdown",note:"Your call. Tell Coach which.",eff:"Build to 90%",k:"ofo"});
