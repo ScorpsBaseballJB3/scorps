@@ -13,17 +13,16 @@ function setup() {
     sh.setFrozenRows(1);
     return sh;
   };
-  const a = mk(ARM, ["Logged", "Date", "Player", "When", "Arm (1-5)"]);
+  const a = mk(ARM, ["Logged", "Date", "Player", "When", "Arm feel (1-10)", "Pain (1-5)", "Soreness (1-5)", "Where", "Talk to Coach"]);
   mk(SD, ["Logged", "Date", "Player", "Showdown", "Catcher", "Score", "Hits", "Throws", "Catcher hit value"]);
   mk(PTS, ["Logged", "Date", "Player", "Category", "Points", "Note"]);
   mk(DOCS, ["Path", "JSON", "Updated"]);
   const st = mk(SET, ["Coach key (type this into your coach page once)", ""]);
   if (!st.getRange("A2").getValue()) st.getRange("A2").setValue(Math.random().toString(36).slice(2, 8).toUpperCase());
-  const r = a.getRange("A2:E1000");
+  const r = a.getRange("A2:I1000");
   a.setConditionalFormatRules([
-    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied("=AND($E2<>\"\",$E2<=2)")
-      .setBackground("#f8c9d6").setFontColor("#7a0f2e").setBold(true).setRanges([r]).build(),
-    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied("=$E2>=4").setBackground("#d4f2e8").setRanges([r]).build()
+    SpreadsheetApp.newConditionalFormatRule().whenFormulaSatisfied("=$I2=\"YES\"")
+      .setBackground("#f8c9d6").setFontColor("#7a0f2e").setBold(true).setRanges([r]).build()
   ]);
 }
 
@@ -59,13 +58,23 @@ function doPost(e) {
       sh.getRange(2, 2).setNumberFormat("@");
       return out("ok");
     }
-    // default: arm gauge
-    const n = Number(b.n), when = b.when === "after" ? "After" : "Before";
-    if (!(n >= 1 && n <= 5)) return out("bad");
+    // default: arm check. New: arm feel 1-10, pain 1-5, soreness 1-5, where. Flag = pain 2+ or soreness 3+.
+    // Old pages that still send a single 1-5 number (b.n) are kept, flagged at 1-2.
+    const when = b.when === "after" ? "After" : "Before";
+    let row;
+    if (b.a === undefined && b.n !== undefined) {
+      const n = Number(b.n);
+      if (!(n >= 1 && n <= 5)) return out("bad");
+      row = [n, "", "", "(old 1-5 gauge)", n <= 2 ? "YES" : ""];
+    } else {
+      const a = Number(b.a), p = Number(b.p), s = Number(b.s);
+      if (!(a >= 1 && a <= 10 && p >= 1 && p <= 5 && s >= 1 && s <= 5)) return out("bad");
+      row = [a, p, s, String(b.where || "").slice(0, 60), (p >= 2 || s >= 3) ? "YES" : ""];
+    }
     const sh = ss.getSheetByName(ARM);
     replaceRow(sh, date, player, when);
     sh.insertRowAfter(1);
-    sh.getRange(2, 1, 1, 5).setValues([[new Date(), date, player, when, n]]);
+    sh.getRange(2, 1, 1, 9).setValues([[new Date(), date, player, when].concat(row)]);
     sh.getRange(2, 2).setNumberFormat("@");
     return out("ok");
   } catch (err) { return out("error"); }
@@ -89,8 +98,8 @@ function doGet(e) {
   if (q.docs || q.doc || q.arm) {
     if (String(q.key || "") !== coachKey()) return json({ denied: true });
     if (q.arm) {
-      const rows = rowsOf(ss.getSheetByName(ARM), 5).slice(0, 400);
-      return json({ arm: rows.map(r => ({ date: r[1], player: r[2], when: r[3], n: Number(r[4]) })) });
+      const rows = rowsOf(ss.getSheetByName(ARM), 9).slice(0, 400);
+      return json({ arm: rows.map(r => ({ date: r[1], player: r[2], when: r[3], a: Number(r[4]) || null, p: Number(r[5]) || null, s: Number(r[6]) || null, where: r[7], flag: r[8] === "YES" })) });
     }
     const all = rowsOf(ss.getSheetByName(DOCS), 2).map(r => ({ path: r[0], data: safe(r[1]) }));
     if (q.doc) { const d = all.find(x => x.path === q.doc); return json(d ? { exists: true, data: d.data } : { exists: false }); }

@@ -188,6 +188,10 @@ details.sec{background:#050407;border-color:#262033}
 .gauge .gb button.on.lo{background:#e0679b;border-color:#f3a3c3}
 .gauge .gw{margin-top:10px;background:#3b1a24;border:1px solid #7a2d45;border-radius:10px;padding:8px 12px;color:#ffd5df;font-size:15px}
 .gauge.did{border-color:#5a3a91}
+.gauge .grow{margin-top:12px}.gauge .gl{display:flex;justify-content:space-between;align-items:baseline;font:800 15px var(--display);letter-spacing:.05em;text-transform:uppercase}.gauge .gl span{font:500 12px system-ui;letter-spacing:0;text-transform:none;color:var(--muted)}
+.gauge .grow .gb{margin-top:6px}.gauge .gb.ten{gap:4px;flex-wrap:wrap}.gauge .gb.ten button{flex:1 0 calc(20% - 4px);min-height:44px;font-size:20px}.gauge .gb.wh button{font:700 15px system-ui;min-height:44px}
+.gauge .gleg{margin-top:5px;font-size:13px;color:var(--muted)}
+.mcard .stop{font-size:56px;line-height:1;margin:4px 0}.mcard .later.go{background:#e0679b;color:#fff;border:none;font-weight:800;padding:14px 18px;border-radius:12px;width:100%;margin-top:10px}
 .mcard .gauge{text-align:left;margin-top:8px}
 .recnote{background:#3b1a24;border:1px solid #7a2d45;border-radius:14px;padding:10px 14px;color:#ffd5df;margin:0 0 10px}
 .ckbar.did{background:var(--panel2);border:1px solid #5a3a91;color:var(--scorp-hi);box-shadow:none}
@@ -241,7 +245,7 @@ details.sec{background:#050407;border-color:#262033}
   <div id="blocks" class="wrap" style="gap:12px"></div>
 
   <div class="rule"><b>Effort:</b> MAX = everything you've got. 70–80% = smooth, controlled, focused on the move.</div>
-  <div class="rule"><b>Arm check:</b> tap 1–5 before you throw and again before you leave (1 = bad, 5 = great). <b>A 1 or 2? Tell Coach Brooks.</b> Extra reps? Use the 7.5 oz red ball, never heavier.</div>
+  <div class="rule"><b>Arm check:</b> before you throw and before you leave, tap arm feel (1–10), pain (1–5) and soreness (1–5). <b>Pain 2+ or soreness 3+? Go talk to Coach Brooks.</b> Extra reps? Use the 7.5 oz red ball, never heavier.</div>
 
   
   
@@ -301,7 +305,7 @@ function render(){
   $("banner").innerHTML=`<div class="k" style="color:${T[1]}">${DN[di]} · ${fmt(pd(dy.d))}${dy.d===today?" · Today":""}</div><div class="h">${esc(dy.title)}</div>${dy.group?`<div class="m">${esc(dy.group)}</div>`:""}${dy.effl?`<div class="eff"><div class="v ${dy.effl==="MAX"?"mxv":""}" style="${dy.effl==="MAX"?"":"color:"+T[1]}">${dy.effl==="MAX"?"MAX":esc(dy.effl)}</div><div class="t">${dy.effl==="MAX"?"Max effort day":"Effort today"}</div></div>`:""}`;
   const ckb=w=>gaugeHTML(w,dy.d);
   const SW=swapRec(dy),BL=SW?recBlocks():(dy.blocks||[]);
-  $("blocks").innerHTML=(SW?`<div class="recnote"><b>Recovery arm care today.</b> Your arm was a ${gget("out",prevISO(dy.d))} after yesterday. Do this instead, and tell Coach Brooks how it feels.</div>`:"")+(dy.group?ckb("in"):"")+BL.map((b,bi)=>`<details class="sec"><summary>${esc(b.t)}</summary><div class="blk">${b.sub?`<div class="secsub">${esc(b.sub)}</div>`:""}${b.t==="Throwing"?intentHTML(dy.effl)+KEY:""}${b.items.map((it,ii)=>{
+  $("blocks").innerHTML=(SW?`<div class="recnote"><b>Recovery arm care today.</b> Your arm check after yesterday flagged pain or soreness. Do this instead, and tell Coach Brooks how it feels.</div>`:"")+(dy.group?ckb("in"):"")+BL.map((b,bi)=>`<details class="sec"><summary>${esc(b.t)}</summary><div class="blk">${b.sub?`<div class="secsub">${esc(b.sub)}</div>`:""}${b.t==="Throwing"?intentHTML(dy.effl)+KEY:""}${b.items.map((it,ii)=>{
     const k=D.last+"|"+dy.d+"|"+bi+"|"+ii,done=store.get(k);
     return `<div class="card ${it.big?"big":""} ${done?"done":""}" data-k="${esc(k)}"><div style="min-width:0"><div class="nm">${esc(it.n)}${it.eff?`<span class="ec ${it.eff==="MAX"?"mx":""}">${esc(it.eff)}</span>`:""}</div>${it.r||it.each?`<div class="reps">${repsHTML(it)}</div>`:""}${it.txt?`<div class="txt">${esc(it.txt)}</div>`:""}${it.note?`<div class="note">${esc(it.note)}</div>`:""}${it.k?`<div class="more">Tap for how-to</div>`:""}</div><button class="chk" aria-label="Mark ${esc(it.n)} done">✓</button>${it.k?ddHTML(D.guide[it.k],false):""}</div>`}).join("")}</div></details>`).join("")+(dy.group?ckb("out"):"")||`<div class="restbox"><b>Nothing today.</b> Rest your arm.</div>`;
   prog();
@@ -315,7 +319,7 @@ function step(n){let w=wi,d=di+n;if(d<0){if(w===0)return;w--;d=6}if(d>6){if(w===
 $("days").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;di=+b.dataset.i;render()});
 $("prev").onclick=()=>{if(wi>0){wi--;render()}};
 $("next").onclick=()=>{if(wi<D.weeks.length-1){wi++;render()}};
-$("blocks").addEventListener("click",e=>{const gb=e.target.closest(".gauge button");if(gb){gset(gb.closest(".gauge").dataset.g,curDay().d,+gb.dataset.n);render();return}
+$("blocks").addEventListener("click",e=>{const gb=e.target.closest(".gauge button");if(gb){const r=gtapB(gb);if(r.done){render();if(r.flag)stopPop(r.w)}return}
   const dyc=curDay();if(dyc.group&&!gget("in",dyc.d)&&!store.get("ckask|"+dyc.d)&&(e.target.closest(".chk")||e.target.closest(".card"))){store.set("ckask|"+dyc.d,true);popIn();return}
   const b=e.target.closest(".chk");if(!b){const c=e.target.closest(".card");if(c&&!e.target.closest("a"))c.classList.toggle("open");return}const c=b.closest(".card");const on=!c.classList.contains("done");c.classList.toggle("done",on);store.set(c.dataset.k,on);prog(on)});
 
@@ -432,17 +436,27 @@ function setupSVG(s,L){
 function setupHTML(g){if(!g.set)return "";return `<div class="setup">${setupSVG(g.set,!!D.lefty)}<div><b>Setup</b> ${esc(g.set.t)}${D.lefty?" <span class=\"lh\">Drawn for a lefty.</span>":""}</div></div>`}
 
 const LOG="__LOGURL__";
-function gget(w,d){try{return +localStorage.getItem("g|"+w+"|"+d)||0}catch(e){return 0}}
-function gset(w,d,n){try{localStorage.setItem("g|"+w+"|"+d,n)}catch(e){}try{if(LOG.startsWith("https"))fetch(LOG,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({player:D.first+" "+D.last,date:d,when:w==="in"?"before":"after",n:n})})}catch(e){}}
-function gaugeHTML(w,d){const v=gget(w,d);return `<div class="gauge ${v?"did":""}" data-g="${w}"><div class="gt"><b>${w==="in"?"Arm check · before you throw":"Arm check · before you leave"}</b><small>1 = bad · 5 = great${v?" · saved":""}</small></div><div class="gb">${[1,2,3,4,5].map(n=>`<button type="button" data-n="${n}" class="${v===n?"on":""} ${n<=2?"lo":""}">${n}</button>`).join("")}</div>${v&&v<=2?`<div class="gw"><b>Tell Coach Brooks${w==="in"?" before you throw":" before you leave"}.</b>${w==="out"?" Tomorrow is recovery arm care.":""}</div>`:""}</div>`}
+const GL={p:["None","I notice it, but it doesn't bother me","It bugs me when I throw","It hurts to throw","Sharp pain, I can't throw"],s:["Fresh, no soreness","A little tight","Sore, but it loosens up","Sore, and it stays sore","Very sore"]};
+function graw(w,d){try{const o=JSON.parse(localStorage.getItem("g|"+w+"|"+d));return o&&typeof o==="object"?o:{}}catch(e){return {}}}
+function gflag(o){return o.p>=2||o.s>=3}
+function gdone(o){return !!(o.a&&o.p&&o.s&&(!gflag(o)||(o.w&&o.w.length)))}
+function gget(w,d){const o=graw(w,d);return gdone(o)?o:0}
+function gtap(w,d,f,n){const o=graw(w,d);if(f==="w"){const a=o.w||[];o.w=a.includes(n)?a.filter(x=>x!==n):a.concat(n)}else o[f]=n;if(!gflag(o))delete o.w;try{localStorage.setItem("g|"+w+"|"+d,JSON.stringify(o))}catch(e){}
+  if(gdone(o))try{if(LOG.startsWith("https"))fetch(LOG,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({player:D.first+" "+D.last,date:d,when:w==="in"?"before":"after",a:o.a,p:o.p,s:o.s,where:(o.w||[]).join(", ")})})}catch(e){}
+  return o}
+function gtapB(gb){const g=gb.closest(".gauge"),w=g.dataset.g,d=curDay().d,was=gdone(graw(w,d)),f=gb.dataset.f,o=gtap(w,d,f,f==="w"?gb.dataset.n:+gb.dataset.n);g.outerHTML=gaugeHTML(w,d);return {done:gdone(o)&&!was,flag:gflag(o),w}}
+function stopPop(w){modal(`<div class="stop">🛑</div><div class="mh">Go talk to Coach Brooks</div><p>${w==="in"?"Before you throw.":"Before you leave."}</p><button class="later go" type="button">OK, going now</button>`)}
+function gaugeHTML(w,d){const o=graw(w,d),ok=gdone(o),fl=gflag(o);
+  const row=(f,lab,max,lo,hi,bad)=>`<div class="grow"><div class="gl">${lab}<span>${lo} · ${hi}</span></div><div class="gb ${max>5?"ten":""}">${Array.from({length:max},(_,i)=>i+1).map(n=>`<button type="button" data-f="${f}" data-n="${n}" class="${o[f]===n?"on":""} ${bad&&n>=bad?"lo":""}">${n}</button>`).join("")}</div>${o[f]&&GL[f]?`<div class="gleg">${o[f]} = ${GL[f][o[f]-1]}</div>`:""}</div>`;
+  return `<div class="gauge ${ok?"did":""}" data-g="${w}"><div class="gt"><b>${w==="in"?"Arm check · before you throw":"Arm check · before you leave"}</b><small>${ok?"Saved":"Tap all three"}</small></div>${row("a","Arm feel",10,"1 bad","10 great",0)}${row("p","Pain",5,"1 none","5 sharp",2)}${row("s","Soreness",5,"1 fresh","5 very sore",3)}${fl?`<div class="grow"><div class="gl">Where?<span>tap all that apply</span></div><div class="gb wh">${["Shoulder","Elbow","Forearm","Other"].map(x=>`<button type="button" data-f="w" data-n="${x}" class="${(o.w||[]).includes(x)?"on lo":""}">${x}</button>`).join("")}</div></div>`:""}${ok&&fl?`<div class="gw"><b>Go talk to Coach Brooks ${w==="in"?"before you throw":"before you leave"}.</b>${w==="out"?" Tomorrow is recovery arm care.":""}</div>`:""}</div>`}
 function prevISO(s){const d=pd(s);d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function recBlocks(){for(const W of D.weeks)for(const x of W.days)if(x.type==="rec"&&x.blocks&&x.blocks.length)return x.blocks;return []}
-function swapRec(dy){if(dy.group||dy.type==="rec")return false;const v=gget("out",prevISO(dy.d));return v>0&&v<=2}
+function swapRec(dy){if(dy.group||dy.type==="rec")return false;const v=graw("out",prevISO(dy.d));return gdone(v)&&gflag(v)}
 function curDay(){return D.weeks[wi].days[di]}
 function modal(html,cool){const m=document.createElement("div");m.className="mdl"+(cool?" cool":"");m.setAttribute("role","dialog");m.setAttribute("aria-modal","true");m.innerHTML=`<div class="mcard">${html}</div>`;document.body.appendChild(m);
-  const close=()=>m.remove();m.addEventListener("click",e=>{if(e.target===m||e.target.closest(".later"))close();const gb=e.target.closest(".gauge button");if(gb){gset(gb.closest(".gauge").dataset.g,curDay().d,+gb.dataset.n);setTimeout(()=>{close();render()},350)}});
+  const close=()=>m.remove();m.addEventListener("click",e=>{if(e.target===m||e.target.closest(".later"))close();const gb=e.target.closest(".gauge button");if(gb){const r=gtapB(gb);if(r.done)setTimeout(()=>{close();render();if(r.flag)stopPop(r.w)},350)}});
   const a=m.querySelector(".gauge button");if(a)a.focus();return m}
-function popIn(){modal(`<div class="mh sm">Arm check first</div><p>Before you start, how does your arm feel today?</p>${gaugeHTML("in",curDay().d)}<button class="later" type="button">Skip</button>`)}
+function popIn(){modal(`<div class="mh sm">Arm check first</div><p>Before you start, how does your arm feel today? Tap all three.</p>${gaugeHTML("in",curDay().d)}<button class="later" type="button">Skip</button>`)}
 function popOut(){const logo=document.querySelector("header img").src;modal(`<img src="${logo}" alt=""><div class="mh">Almost done</div><p>Nice work. You got better today. One last thing.</p><p>How does your arm feel now?</p>${gaugeHTML("out",curDay().d)}<button class="later" type="button">Skip</button>`,true)}
 function confetti(cv){try{if(matchMedia("(prefers-reduced-motion: reduce)").matches)return}catch(e){}
   const dpr=Math.min(2,window.devicePixelRatio||1),W=cv.clientWidth,H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;const x=cv.getContext("2d");x.scale(dpr,dpr);

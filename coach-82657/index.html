@@ -376,7 +376,7 @@ function msgFor(k){return `Hi ${k.f}! Here's your Scorps Throwing plan: ${k.url}
 
 Save it like an app: open the link in Safari, tap Share, then Add to Home Screen. (Android: Chrome, tap the 3 dots, then Add to Home screen.)
 
-Every Wednesday and Saturday, tap the purple CHECK IN bar before you throw and CHECK OUT when you're done. Pain 3 or higher? Tell me before you throw.
+Every Wednesday and Saturday, do the arm check on your page before you throw and before you leave. If it says to come talk to me, come find me right away.
 
 Your Wednesday group is ${k.wed}. First session is Wednesday, Nov 4. See you there!
 - Coach Brooks`}
@@ -410,12 +410,13 @@ renderAll();renderFocus();renderCheck();renderRoster();renderDates();
 function draw(){const el=document.getElementById("check"),sm=document.getElementById("checkSum");if(!el)return;
   if(!SHEET.startsWith("https")){el.innerHTML='<div class="empty">Arm checks show here once the Google Sheet is connected.</div>';sm.textContent="Not connected";return}
   fetch(SHEET+"?arm=1&key="+encodeURIComponent(ckey(true))).then(r=>r.json()).then(j=>{if(j.denied)return denied();
-    const rows=(j.arm||[]).filter(r=>r.date===selD);const low=rows.filter(r=>r.n<=2);
-    sm.textContent=rows.length?(low.length?low.length+" at 1–2":"All good"):"None yet";
+    const rows=(j.arm||[]).filter(r=>r.date===selD);const low=rows.filter(r=>r.flag);
+    sm.textContent=rows.length?(low.length?low.length+" flagged":"All good"):"None yet";
     if(!rows.length){el.innerHTML='<div class="empty">No arm checks for this session yet.</div>';return}
-    const by={};rows.forEach(r=>{(by[r.player]=by[r.player]||{})[r.when]=r.n});
-    el.innerHTML='<div style="display:grid;grid-template-columns:1fr 60px 60px;gap:6px;font-size:15px"><b>Player</b><b>Before</b><b>After</b>'+
-      Object.keys(by).sort().map(p=>{const b=by[p].Before,a=by[p].After,c=v=>v?`<span style="font-weight:800;color:${v<=2?"#ff6b8a":v>=4?"#4fc3b0":"inherit"}">${v}</span>`:"–";return `<span>${p}</span>${c(b)}${c(a)}`}).join("")+'</div>';
+    const by={};rows.forEach(r=>{(by[r.player]=by[r.player]||{})[r.when]=r});
+    const c=x=>{if(!x)return '<span style="color:var(--muted)">–</span>';const red="#ff6b8a";return `<span style="font-weight:800;${x.flag?"color:"+red:""}">${x.a??"–"} · <span style="${x.p>=2?"color:"+red:""}">${x.p??"–"}</span> · <span style="${x.s>=3?"color:"+red:""}">${x.s??"–"}</span></span>${x.where?`<div style="font-size:12px;color:${red}">${x.where}</div>`:""}`};
+    el.innerHTML='<div style="font-size:12px;color:var(--muted);margin-bottom:6px">Arm feel (1–10) · pain (1–5) · soreness (1–5). Red = pain 2+ or soreness 3+.</div><div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:15px"><b>Player</b><b>Before</b><b>After</b>'+
+      Object.keys(by).sort().map(p=>{const b=by[p].Before,a=by[p].After,f=(b&&b.flag)||(a&&a.flag);return `<span style="${f?"color:#ff6b8a;font-weight:800":""}">${p}</span><div>${c(b)}</div><div>${c(a)}</div>`}).join("")+'</div>';
   }).catch(()=>{el.innerHTML='<div class="empty">Couldn\'t load arm checks. Check your connection.</div>'})}
 window.renderCheck=draw;const _rd=window.renderDate;
 document.addEventListener("click",e=>{if(e.target.closest("#dprev,#dnext,#dtoday"))setTimeout(draw,50)});
