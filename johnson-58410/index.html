@@ -170,6 +170,7 @@ details li{margin:4px 0}
 
   <details>
     <summary>Plyo wall warm-up · every throw day</summary>
+    <div class="how" style="margin:-4px 0 8px">Easy catcher days skip the pop-up and knee throws here, since they're in that day's throwing.</div>
     <ul id="warmlist"></ul>
   </details>
 
@@ -311,7 +312,7 @@ function blocksFor(date){
                   : ((w.byDate&&w.byDate[date]) || w[ty]);
   return [
     {id:"pre",title:"Arm care · before",meta:"~8 min",items:ARM_PRE,arm:true},
-    ...(light?[]:[{id:"warm",title:"Plyo wall warm-up",meta:"~8 min",items:WARM}]),
+    ...(light?[]:[{id:"warm",title:"Plyo wall warm-up",meta:ty==="B"?"~5 min":"~8 min",items:ty==="B"?WARM.slice(0,3):WARM}]),
     {id:"throw",title:light?"Light version":"Throwing",meta:"",items:t.items,alt:t.alt,log:!light&&t.log},
     {id:"post",title:"Arm care · after",meta:"~5 min",items:ARM_POST,arm:true}
   ];
