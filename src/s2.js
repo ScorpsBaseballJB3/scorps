@@ -27,6 +27,9 @@ D.guide=D.guide||{};for(const k in G)if(!D.guide[k])D.guide[k]=G[k];
 const cnt=it=>it.r?it.r.reduce((a,x)=>a+(+x[0]||0),0):it.each?(it.sets||1)*(it.per||1)*it.each.length:0;
 const isPlyo=it=>!!(it.r||it.each);
 const BLOCKS=[["f8","sbh"],["sbh","hlw"],["hlw","f8"],["f8","sbh"],["sbh","hlw"]];
+// Each player's own pair of drills 3 and 4 per block (Dec 3): see keepclaudegoing build/pairs.json
+const PAIRS={"Fredericks":[["rock","step"],["roll","ww"],["sbh","hlw"],["f8","drop"],["step","ww"]],"Pirches":[["sbh","drop"],["roll","step"],["f8","hlw"],["rock","ww"],["f8","sbh"]],"Carlisle":[["hlw","ww"],["f8","rock"],["sbh","roll"],["drop","step"],["roll","ww"]],"Paré":[["f8","sbh"],["hlw","rock"],["f8","roll"],["sbh","drop"],["step","ww"]],"Miller":[["sbh","hlw"],["f8","roll"],["rock","step"],["drop","ww"],["sbh","rock"]],"Kelley":[["f8","drop"],["step","ww"],["hlw","roll"],["sbh","rock"],["hlw","drop"]],"Davis":[["drop","ww"],["sbh","hlw"],["f8","rock"],["roll","step"],["f8","hlw"]],"Cote":[["sbh","roll"],["hlw","drop"],["rock","step"],["f8","ww"],["roll","drop"]],"Knychalski":[["f8","step"],["rock","ww"],["f8","sbh"],["roll","drop"],["hlw","step"]],"Sydney":[["hlw","rock"],["f8","step"],["roll","drop"],["sbh","hlw"],["f8","ww"]],"Doucet":[["hlw","ww"],["rock","step"],["f8","sbh"],["roll","drop"],["sbh","step"]],"Tesa":[["rock","drop"],["hlw","roll"],["step","ww"],["f8","sbh"],["roll","drop"]]};
+const gd=k=>G[k]||D.guide[k]||{name:k};
 function blockFor(d){return d<"2026-12-23"?0:d<"2027-01-13"?1:d<"2027-02-03"?2:d<"2027-02-24"?3:4}
 function cyc(n){n=Math.max(2,n);return D.nogray?[[n,"10"],[n*2,"8"]]:[[n,"10"],[n,"8"],[n,"5"]]}
 
@@ -57,7 +60,7 @@ function transform(){
     let P=plyos.reduce((a,x)=>a+cnt(x),0);
     const wk=wed?"wed":"sat";if(hadPen&&refP[wk])P=refP[wk];else if(!items.some(x=>/^Bullpen/.test(x.n)))refP[wk]=P;
     let newP;
-    if(isC){
+    if(isC&&!(D.last==="Sydney"&&!sat)){
       if(D.last==="Sydney"&&sat){const rev=plyos.find(x=>x.n==="Reverse throws");
         newP=[rev,...["kd","ex","sb","saf"].map(k=>({n:G[k].name,r:[[3,"10"],[3,"8"],[2,"5"]],k,eff:"70–80%"}))].filter(Boolean)}
       else newP=plyos;
@@ -66,10 +69,10 @@ function transform(){
       const target=Math.max(18,P-(sat?12:0));
       const left=target-(rev?cnt(rev):0);
       const per=Math.max(2,Math.round(left/(3*(D.nogray?3:3))));
-      const [a,b]=BLOCKS[blockFor(dy.d)];
+      const [a,b]=(PAIRS[D.last]||BLOCKS)[blockFor(dy.d)];
       const bump=r=>r.map((x,i)=>[x[0]+(D.nogray?(i?2:1):1),x[1]]);
       const last=sat?bump:(r=>r);
-      newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},{n:G[a].name,r:last(cyc(per)),k:a,eff:"70–80%"},{n:G[b].name,r:last(cyc(per)),k:b,eff:"70–80%"}].filter(Boolean);
+      newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},{n:gd(a).name,r:last(cyc(per)),k:a,eff:"70–80%"},{n:gd(b).name,r:last(cyc(per)),k:b,eff:"70–80%"}].filter(Boolean);
     }
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
     net.forEach(x=>{if(x.eff&&x.note)x.note=x.note.replace(/build (?:up )?to \d+%( effort)?/i,x.eff.replace(/^Build/,"build"))});
