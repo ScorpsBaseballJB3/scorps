@@ -309,7 +309,7 @@ $("blocks").addEventListener("click",e=>{const ck=e.target.closest(".ckbar");if(
 
 function velo(){
   const v=D.velo,el=$("velo");
-  if(!v.length){el.innerHTML=`<h2>Your velo</h2><div class="empty">First velo test is today, Wednesday Nov 18. Your numbers and progress chart show up here, then every Wednesday from Dec 30.</div>`;return}
+  if(!v.length){el.innerHTML=`<h2>Your velo</h2><div class="empty">${D.firstvelo||"Your first velo test is coming up."} Your numbers and progress chart show up here, then every Wednesday from Dec 30.</div>`;return}
   const last=v[v.length-1],best=Math.max(...v.map(x=>x.top));
   const w=520,h=170,p={l:34,r:12,t:12,b:24},lo=Math.floor(Math.min(...v.map(x=>x.avg??x.top))-2),hi=Math.ceil(best+2);
   const X=i=>p.l+(v.length===1?(w-p.l-p.r)/2:i*(w-p.l-p.r)/(v.length-1)),Y=y=>p.t+(hi-y)*(h-p.t-p.b)/(hi-lo);
