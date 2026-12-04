@@ -54,7 +54,7 @@ Public repo, so no health or pay info here.
 - Numbered collapsed steps with progress; intent pill at the day title; Showdown screen with big 9-box (called hole glows) / catcher box with Hit-Miss-Bobble; deeper Scorps colors; bigger ball chips; section icons.
 
 ## Saving
-- One Google Sheet + Apps Script (src/arm_checks_script.gs) for arm checks, Showdown results and Top Dog points. Pages POST to it and read the leaderboard back. `__LOGURL__` in pages gets replaced with the /exec URL once Coach sets the sheet up.
+- One Google Sheet + Apps Script (src/arm_checks_script.gs) for arm checks, Showdown results and Top Dog points. Pages POST to it and read the leaderboard back. `the sheet URL (connected Dec 4)` in pages gets replaced with the /exec URL once Coach sets the sheet up.
 - Coach page: run any player's Showdown, points panel, leaderboard.
 
 ## Davis Johnson (johnson-58410, hand-built page)
@@ -64,7 +64,7 @@ Public repo, so no health or pay info here.
 - Player pages load a shared layer: `src/sd.js` (Showdown engine), `src/s2.js` (workout changes + UI), `src/s2.css`. Edit those files to change all 13 pages at once. Player data in each page is untouched (velo/pens kept).
 - Coach Showdown + points page: `coach-sd-73914/` → https://scorpsbaseballjb3.github.io/scorps/coach-sd-73914/
 - Sheet script: `src/arm_checks_script.gs` (tabs: Arm checks, Showdown, Points; GET ?board=1 returns Top Dog standings + catcher hit value).
-- Still to do: paste the script, deploy, send the /exec URL → replace `__LOGURL__` in all player pages, coach-sd page and johnson-58410.
+- Still to do: paste the script, deploy, send the /exec URL → replace `the sheet URL (connected Dec 4)` in all player pages, coach-sd page and johnson-58410.
 - Luke Hambly and Brooklyn Bank pages are not part of the Showdown.
 
 ## Scorps coach page (merged, Dec 3)

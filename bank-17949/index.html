@@ -435,7 +435,7 @@ function setupSVG(s,L){
 }
 function setupHTML(g){if(!g.set)return "";return `<div class="setup">${setupSVG(g.set,!!D.lefty)}<div><b>Setup</b> ${esc(g.set.t)}${D.lefty?" <span class=\"lh\">Drawn for a lefty.</span>":""}</div></div>`}
 
-const LOG="__LOGURL__";
+const LOG="https://script.google.com/macros/s/AKfycbx1NPKLJiIGyqd8VMboVVsiruSbNSO4BIWkEY58r6IEsD91cIvEXJOcESNhzwOyfdkK/exec";
 const GL={p:["None","I notice it, but it doesn't bother me","It bugs me when I throw","It hurts to throw","Sharp pain, I can't throw"],s:["Fresh, no soreness","A little tight","Sore, but it loosens up","Sore, and it stays sore","Very sore"]};
 function graw(w,d){try{const o=JSON.parse(localStorage.getItem("g|"+w+"|"+d));return o&&typeof o==="object"?o:{}}catch(e){return {}}}
 function gflag(o){return o.p>=2||o.s>=3}

@@ -312,7 +312,7 @@ function team(){
   el.innerHTML=`<h2>Team board</h2><div class="empty">Improvement from each player's own Nov 25 start</div>`+t.map(x=>`<div class="bar ${x.name===D.last?"me":""}"><span class="nmx">${esc(x.name)}</span><div class="track"><div class="fill" style="width:${Math.max(4,x.g/mx*100)}%"></div></div></div>`).join("");
 }
 /*PENSJS*/
-const LOG="__LOGURL__";
+const LOG="https://script.google.com/macros/s/AKfycbx1NPKLJiIGyqd8VMboVVsiruSbNSO4BIWkEY58r6IEsD91cIvEXJOcESNhzwOyfdkK/exec";
 const GL={p:["None","I notice it, but it doesn't bother me","It bugs me when I throw","It hurts to throw","Sharp pain, I can't throw"],s:["Fresh, no soreness","A little tight","Sore, but it loosens up","Sore, and it stays sore","Very sore"]};
 function graw(w,d){try{const o=JSON.parse(localStorage.getItem("g|"+w+"|"+d));return o&&typeof o==="object"?o:{}}catch(e){return {}}}
 function gflag(o){return o.p>=2||o.s>=3}
