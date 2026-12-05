@@ -29,6 +29,7 @@ const isPlyo=it=>!!(it.r||it.each);
 const BLOCKS=[["f8","sbh"],["sbh","hlw"],["hlw","f8"],["f8","sbh"],["sbh","hlw"]];
 // Each player's own pair of drills 3 and 4 per block (Dec 3): see keepclaudegoing build/pairs.json
 const SD_START="2026-12-09";
+const NO_NET_TESA=["2026-12-05"];
 const PAIRS={"Fredericks":[["rock","step"],["drop","ww"],["f8","sbh"],["roll","ww"],["f8","drop"]],"Pirches":[["sbh","drop"],["roll","ww"],["f8","rock"],["roll","step"],["drop","ww"]],"Carlisle":[["rock","ww"],["f8","sbh"],["drop","step"],["sbh","rock"],["f8","roll"]],"Paré":[["f8","sbh"],["drop","ww"],["roll","step"],["rock","drop"],["f8","ww"]],"Miller":[["f8","sbh","ww"],["roll","drop"],["f8","step"],["sbh","drop"],["roll","ww"]],"Kelley":[["f8","roll","ww"],["rock","ww"],["sbh","roll"],["rock","step"],["sbh","drop"]],"Davis":[["drop","ww"],["rock","roll"],["sbh","step"],["f8","ww"],["rock","drop"]],"Cote":[["sbh","roll"],["f8","ww"],["rock","drop"],["sbh","ww"],["roll","step"]],"Knychalski":[["f8","step"],["sbh","roll"],["step","ww"],["f8","rock"],["sbh","drop"]],"Sydney":[["sbh","cflip"],["rock","step"],["f8","roll"],["drop","step"],["rock","cflip"]],"Doucet":[["roll","ww"],["f8","step"],["rock","drop"],["f8","sbh"],["drop","step"]],"Tesa":[["rock","drop"],["roll","step"],["f8","ww"],["sbh","rock"],["f8","roll"]]};
 G.cflip={name:"Catcher flips (with Coach Brooks)",g:"Plyos",how:"Coach Brooks runs this one with you. Grab your gear and find him at the start of this drill.",cues:"Quick feet, quick hands.",mis:"Rushing and losing your feet.",chk:"Did Coach Brooks OK your reps?"};D.guide.cflip=G.cflip;
 const CF=()=>({n:G.cflip.name,txt:"2 sets: 1 yellow (10 oz), 1 red (7.5 oz), 1 white (5 oz)",k:"cflip",eff:"70–80%"});
@@ -78,6 +79,7 @@ function transform(){
       newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},...pr.map(k=>k==="cflip"?CF():{n:gd(k).name,r:last(cyc(per)),k,eff:"70–80%"})].filter(Boolean);
     }
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
+    if(D.last==="Tesa"&&NO_NET_TESA.includes(dy.d))net.splice(0);
     net.forEach(x=>{if(x.eff&&x.note)x.note=x.note.replace(/build (?:up )?to \d+%( effort)?/i,x.eff.replace(/^Build/,"build"))});
     if(sat&&D.last==="Doucet"&&net.some(x=>/^Long toss/.test(x.n))){for(let k=net.length-1;k>=0;k--)if(/^Net throws/.test(net[k].n))net.splice(k,1)}
     if(D.last==="Doucet")net.forEach(x=>{if(/^Long toss/.test(x.n)){x.n="Net throws";x.k="net";x.txt="10–12 throws";x.note="90 ft into the net · build to "+(x.eff||"75–85%")}});
