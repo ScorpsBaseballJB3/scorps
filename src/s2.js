@@ -31,6 +31,7 @@ const BLOCKS=[["f8","sbh"],["sbh","hlw"],["hlw","f8"],["f8","sbh"],["sbh","hlw"]
 const SD_START="2026-12-09";
 const PAIRS={"Fredericks":[["rock","step"],["drop","ww"],["f8","sbh"],["roll","ww"],["f8","drop"]],"Pirches":[["sbh","drop"],["roll","ww"],["f8","rock"],["roll","step"],["drop","ww"]],"Carlisle":[["rock","ww"],["f8","sbh"],["drop","step"],["sbh","rock"],["f8","roll"]],"Paré":[["f8","sbh"],["drop","ww"],["roll","step"],["rock","drop"],["f8","ww"]],"Miller":[["rock","ww"],["roll","drop"],["f8","step"],["sbh","drop"],["roll","ww"]],"Kelley":[["f8","drop"],["rock","ww"],["sbh","roll"],["rock","step"],["sbh","drop"]],"Davis":[["drop","ww"],["rock","roll"],["sbh","step"],["f8","ww"],["rock","drop"]],"Cote":[["sbh","roll"],["f8","ww"],["rock","drop"],["sbh","ww"],["roll","step"]],"Knychalski":[["f8","step"],["sbh","roll"],["step","ww"],["f8","rock"],["sbh","drop"]],"Sydney":[["sbh","cflip"],["rock","step"],["f8","roll"],["drop","step"],["rock","cflip"]],"Doucet":[["roll","ww"],["f8","step"],["rock","drop"],["f8","sbh"],["drop","step"]],"Tesa":[["rock","drop"],["roll","step"],["f8","ww"],["sbh","rock"],["f8","roll"]]};
 G.cflip={name:"Catcher flips (with Coach Brooks)",g:"Plyos",how:"Coach Brooks runs this one with you. Grab your gear and find him at the start of this drill.",cues:"Quick feet, quick hands.",mis:"Rushing and losing your feet.",chk:"Did Coach Brooks OK your reps?"};D.guide.cflip=G.cflip;
+const CF=()=>({n:G.cflip.name,txt:"2 sets: 1 yellow (10 oz), 1 red (7.5 oz), 1 white (5 oz)",k:"cflip",eff:"70–80%"});
 const gd=k=>G[k]||D.guide[k]||{name:k};
 function blockFor(d){return d<"2026-12-23"?0:d<"2027-01-13"?1:d<"2027-02-03"?2:d<"2027-02-24"?3:4}
 function cyc(n){n=Math.max(2,n);return D.nogray?[[n,"10"],[n*2,"8"]]:[[n,"10"],[n,"8"],[n,"5"]]}
@@ -64,7 +65,7 @@ function transform(){
     let newP;
     if(isC&&!(D.last==="Sydney"&&!sat)){
       if(D.last==="Sydney"&&sat){const rev=plyos.find(x=>x.n==="Reverse throws");
-        newP=[rev,...["kd","cflip","sb","saf"].map(k=>({n:G[k].name,r:[[3,"10"],[3,"8"],[2,"5"]],k,eff:"70–80%"}))].filter(Boolean)}
+        newP=[rev,...["kd","cflip","sb","saf"].map(k=>k==="cflip"?CF():({n:G[k].name,r:[[3,"10"],[3,"8"],[2,"5"]],k,eff:"70–80%"}))].filter(Boolean)}
       else newP=plyos;
     } else {
       const rev=plyos.find(x=>x.n==="Reverse throws");
@@ -74,7 +75,7 @@ function transform(){
       const [a,b]=(PAIRS[D.last]||BLOCKS)[blockFor(dy.d)];
       const bump=r=>r.map((x,i)=>[x[0]+(D.nogray?(i?2:1):1),x[1]]);
       const last=sat?bump:(r=>r);
-      newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},{n:gd(a).name,r:last(cyc(per)),k:a,eff:"70–80%"},{n:gd(b).name,r:last(cyc(per)),k:b,eff:"70–80%"}].filter(Boolean);
+      newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},(a==="cflip"?CF():{n:gd(a).name,r:last(cyc(per)),k:a,eff:"70–80%"}),(b==="cflip"?CF():{n:gd(b).name,r:last(cyc(per)),k:b,eff:"70–80%"})].filter(Boolean);
     }
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
     net.forEach(x=>{if(x.eff&&x.note)x.note=x.note.replace(/build (?:up )?to \d+%( effort)?/i,x.eff.replace(/^Build/,"build"))});
