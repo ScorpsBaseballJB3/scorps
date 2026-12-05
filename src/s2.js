@@ -64,7 +64,7 @@ function transform(){
     let newP;
     if(isC&&!(D.last==="Sydney"&&!sat)){
       if(D.last==="Sydney"&&sat){const rev=plyos.find(x=>x.n==="Reverse throws");
-        newP=[rev,...["kd","ex","sb","saf"].map(k=>({n:G[k].name,r:[[3,"10"],[3,"8"],[2,"5"]],k,eff:"70–80%"}))].filter(Boolean)}
+        newP=[rev,...["kd","cflip","sb","saf"].map(k=>({n:G[k].name,r:[[3,"10"],[3,"8"],[2,"5"]],k,eff:"70–80%"}))].filter(Boolean)}
       else newP=plyos;
     } else {
       const rev=plyos.find(x=>x.n==="Reverse throws");
