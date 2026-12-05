@@ -28,6 +28,7 @@ const cnt=it=>it.r?it.r.reduce((a,x)=>a+(+x[0]||0),0):it.each?(it.sets||1)*(it.p
 const isPlyo=it=>!!(it.r||it.each);
 const BLOCKS=[["f8","sbh"],["sbh","hlw"],["hlw","f8"],["f8","sbh"],["sbh","hlw"]];
 // Each player's own pair of drills 3 and 4 per block (Dec 3): see keepclaudegoing build/pairs.json
+const SD_START="2026-12-09";
 const PAIRS={"Fredericks":[["rock","step"],["roll","ww"],["sbh","hlw"],["f8","drop"],["step","ww"]],"Pirches":[["sbh","drop"],["roll","step"],["f8","hlw"],["rock","ww"],["f8","sbh"]],"Carlisle":[["hlw","ww"],["f8","rock"],["sbh","roll"],["drop","step"],["roll","ww"]],"Paré":[["f8","sbh"],["hlw","rock"],["f8","roll"],["sbh","drop"],["step","ww"]],"Miller":[["sbh","hlw"],["f8","roll"],["rock","step"],["drop","ww"],["sbh","rock"]],"Kelley":[["f8","drop"],["step","ww"],["hlw","roll"],["sbh","rock"],["hlw","drop"]],"Davis":[["drop","ww"],["sbh","hlw"],["f8","rock"],["roll","step"],["f8","hlw"]],"Cote":[["sbh","roll"],["hlw","drop"],["rock","step"],["f8","ww"],["roll","drop"]],"Knychalski":[["f8","step"],["rock","ww"],["f8","sbh"],["roll","drop"],["hlw","step"]],"Sydney":[["hlw","rock"],["f8","step"],["roll","drop"],["sbh","hlw"],["f8","ww"]],"Doucet":[["hlw","ww"],["rock","step"],["f8","sbh"],["roll","drop"],["sbh","step"]],"Tesa":[["rock","drop"],["hlw","roll"],["step","ww"],["f8","sbh"],["roll","drop"]]};
 const gd=k=>G[k]||D.guide[k]||{name:k};
 function blockFor(d){return d<"2026-12-23"?0:d<"2027-01-13"?1:d<"2027-02-03"?2:d<"2027-02-24"?3:4}
@@ -52,9 +53,9 @@ function transform(){
       items.forEach(x=>{if(x.note&&/bullpen/i.test(x.note))x.note=x.note.replace(/,? ?then go to the bullpen\.?/i,".");if(hadPen&&/^Net throws/.test(x.n))x.txt="10–12 throws"})}
     if(dy.d===PENDAY&&D.last!=="Campion"&&!items.some(x=>/^Bullpen/.test(x.n))){
       items.push({n:"Bullpen",txt:"5 warm-up + 10 pitches",note:"Into the 9-hole net. First 5 fastballs on the radar.",big:true,eff:"75–80%",k:"pen"})}
-    const showdownDay=Showdown.isSession(dy.d);
-    // catchers: Showdown replaces throwdowns
-    if(isC&&showdownDay)items=items.filter(x=>x.n!=="Throwdowns");
+    const showdownDay=Showdown.isSession(dy.d),sdPreview=showdownDay&&dy.d<SD_START;
+    // catchers: Showdown replaces throwdowns (not on the preview day)
+    if(isC&&showdownDay&&!sdPreview)items=items.filter(x=>x.n!=="Throwdowns");
     // plyos
     const plyos=items.filter(isPlyo),rest=items.filter(x=>!isPlyo(x));
     let P=plyos.reduce((a,x)=>a+cnt(x),0);
@@ -107,7 +108,11 @@ function decorate(){
   secs.forEach((s,i)=>{
     const sum=s.querySelector("summary");const t=sum.textContent.trim();
     if(!sum.querySelector(".snum")){sum.innerHTML=`<span class="snum">${i+1}</span><span class="sic">${ICON[t]||"•"}</span><span class="stt">${t}</span><span class="scn"></span>`}
-    if(t==="The Showdown"){
+    if(t==="The Showdown"&&dy.d<SD_START){
+      const g=Showdown.gameFor(SD_START,isC)||{},blk=s.querySelector(".blk");
+      blk.innerHTML=`<div class="sdwrap"><div style="background:#2a1d45;border:2px dashed #9b6ce0;border-radius:14px;padding:14px"><div style="font:800 20px var(--display);text-transform:uppercase;letter-spacing:.04em;color:#f5b400">Starts Wednesday, Dec 9</div><p style="margin:6px 0 10px">Nothing to do today. Read how it works so you're ready.</p><div style="font:800 17px var(--display);text-transform:uppercase">First up: ${g.name||""}</div><p style="margin:4px 0 0;color:var(--muted)">${g.rule||""}</p><p style="margin:10px 0 0">Every Showdown earns <b>Top Dog</b> points. Top 5 each session score 5-4-3-2-1.</p></div></div>`;
+      s.classList.add("sdsec");
+    }else if(t==="The Showdown"){
       const blk=s.querySelector(".blk");blk.innerHTML='<div class="sdwrap"></div>';
       Showdown.render(blk.querySelector(".sdwrap"),{player:PLAYER,date:dy.d,catcher:isC,onSaved:loadBoard});
       s.classList.add("sdsec");
