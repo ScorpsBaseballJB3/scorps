@@ -69,7 +69,7 @@ function doPost(e) {
     } else {
       const a = Number(b.a), p = Number(b.p), s = Number(b.s);
       if (!(a >= 1 && a <= 10 && p >= 1 && p <= 5 && s >= 1 && s <= 5)) return out("bad");
-      row = [a, p, s, String(b.where || "").slice(0, 60), (p >= 2 || s >= 3) ? "YES" : ""];
+      row = [a, p, s, String(b.where || "").slice(0, 300), (p >= 2 || s >= 3) ? "YES" : ""];
     }
     const sh = ss.getSheetByName(ARM);
     replaceRow(sh, date, player, when);
