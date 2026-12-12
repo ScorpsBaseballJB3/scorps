@@ -112,6 +112,10 @@ function doGet(e) {
   const byDate = {};
   sd.forEach(r => { const d = String(r[1]); (byDate[d] = byDate[d] || []).push({ p: r[2], s: Number(r[5]) || 0, c: r[4] === "Yes", h: Number(r[6]) || 0 }); });
   Object.keys(byDate).sort().forEach(d => {
+    // even catchers vs pitchers each night: catcher score = hits x (that night's avg pitcher score / avg catcher hits)
+    const P = byDate[d].filter(x => !x.c), C = byDate[d].filter(x => x.c);
+    const pAvg = P.length ? P.reduce((t, x) => t + x.s, 0) / P.length : 0, cAvg = C.length ? C.reduce((t, x) => t + x.h, 0) / C.length : 0;
+    if (pAvg && cAvg) C.forEach(x => { x.s = Math.round(x.h * pAvg / cAvg); });
     const L = byDate[d].sort((a, b) => b.s - a.s);
     L.forEach((x, i) => { if (i < 5) add(x.p, 5 - i); });
     L.forEach(x => { if (best[x.p] !== undefined && x.s > best[x.p]) add(x.p, 2); best[x.p] = Math.max(best[x.p] || 0, x.s); });
