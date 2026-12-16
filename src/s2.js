@@ -117,8 +117,7 @@ function decorate(){
       blk.innerHTML=`<div class="sdwrap"><div style="background:#2a1d45;border:2px dashed #9b6ce0;border-radius:14px;padding:14px"><div style="font:800 20px var(--display);text-transform:uppercase;letter-spacing:.04em;color:#f5b400">Starts Wednesday, Dec 9</div><p style="margin:6px 0 10px">Nothing to do today. Read how it works so you're ready.</p><div style="font:800 17px var(--display);text-transform:uppercase">First up: ${g.name||""}</div><p style="margin:4px 0 0;color:var(--muted)">${g.rule||""}</p><p style="margin:10px 0 0">Every Showdown earns <b>Top Dog</b> points. Top 5 each session score 5-4-3-2-1.</p></div></div>`;
       s.classList.add("sdsec");
     }else if(t==="The Showdown"){
-      const blk=s.querySelector(".blk");blk.innerHTML='<div class="sdwrap"></div>';
-      Showdown.render(blk.querySelector(".sdwrap"),{player:PLAYER,date:dy.d,catcher:isC,onSaved:loadBoard});
+      const blk=s.querySelector(".blk");sdPartner(blk,dy.d);
       s.classList.add("sdsec");
     }
     count(s);
@@ -132,6 +131,22 @@ document.getElementById("blocks").addEventListener("click",e=>{
   setTimeout(()=>{const s=b.closest("details.sec");if(!s)return;const was=s.classList.contains("sdone");count(s);
     if(!was&&s.classList.contains("sdone")){s.open=false;const all=[...document.querySelectorAll("#blocks details.sec")];const nx=all[all.indexOf(s)+1];if(nx){nx.open=true;setTimeout(()=>nx.scrollIntoView({behavior:"smooth",block:"start"}),150)}}},30);
 });
+// ---------- Showdown partner scoring (Dec 16): each player scores his partner from his own phone
+const SD_ROSTER=[["Ryan Campion",1],["Cam Carlisle",0],["Cam Cote",0],["Clark Davis",0],["Tyler Doucet",0],["Maddux Fredericks",0],["Liam Kelley",0],["Andrew Knychalski",0],["Nick Miller",0],["Colby Paré",0],["Kenny Pirches",0],["Eli Sydney",1],["Cullen Tesa",0]];
+function sdPartner(blk,d){
+  const k="sdpartner|"+d;let who="";try{who=localStorage.getItem(k)||""}catch(e){}
+  const me=PLAYER,mine=SD_ROSTER.find(x=>x[0]===me),myC=mine?mine[1]:0;
+  const opts=SD_ROSTER.filter(x=>x[0]!==me&&x[1]===myC);
+  const note=`<div class="sdr" style="margin-bottom:10px">Your partner scores you on his phone. You score him on yours.</div>`;
+  if(!who||!opts.find(x=>x[0]===who)){
+    blk.innerHTML=note+`<div style="font:800 17px var(--display);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Who are you scoring?</div><div class="sdpick" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">${opts.map(x=>`<button type="button" data-sdp="${x[0]}" style="min-height:48px;border-radius:12px;border:1.5px solid #5a3a91;background:#1b1529;color:inherit;font:700 15px system-ui">${x[0]}</button>`).join("")}</div>`;
+    blk.onclick=e=>{const t=e.target.closest("[data-sdp]");if(!t)return;try{localStorage.setItem(k,t.dataset.sdp)}catch(x){}blk.onclick=null;sdPartner(blk,d)};
+    return}
+  const pc=(SD_ROSTER.find(x=>x[0]===who)||[0,0])[1];
+  blk.innerHTML=note+`<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px"><div style="font:800 17px var(--display);text-transform:uppercase">Scoring: ${who}</div><button type="button" data-sdchg style="background:none;border:1px solid #5a3a91;color:inherit;border-radius:10px;padding:6px 10px;font:600 13px system-ui">Change</button></div><div class="sdwrap"></div>`;
+  blk.querySelector("[data-sdchg]").onclick=()=>{try{localStorage.removeItem(k)}catch(x){}sdPartner(blk,d)};
+  Showdown.render(blk.querySelector(".sdwrap"),{player:who,date:d,catcher:!!pc,onSaved:loadBoard});
+}
 const _render=render;
 render=function(){_render();decorate()};
 
