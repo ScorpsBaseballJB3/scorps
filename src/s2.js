@@ -30,7 +30,7 @@ const BLOCKS=[["f8","sbh"],["sbh","hlw"],["hlw","f8"],["f8","sbh"],["sbh","hlw"]
 // Each player's own pair of drills 3 and 4 per block (Dec 3): see keepclaudegoing build/pairs.json
 const SD_START="2026-12-09";
 const NO_NET_TESA=["2026-12-05"];
-const TESA_LIGHT="2026-12-16";
+const TESA_LIGHT="2026-12-16",TESA_LIGHT_END="2026-12-26";
 const PAIRS={"Fredericks":[["rock","step"],["drop","ww"],["f8","sbh"],["roll","ww"],["f8","drop"]],"Pirches":[["sbh","drop"],["roll","ww"],["f8","rock"],["roll","step"],["drop","ww"]],"Carlisle":[["rock","ww"],["f8","sbh"],["drop","step"],["sbh","rock"],["f8","roll"]],"Paré":[["f8","sbh"],["drop","ww"],["roll","step"],["rock","drop"],["f8","ww"]],"Miller":[["f8","sbh","ww"],["roll","drop"],["f8","step"],["sbh","drop"],["roll","ww"]],"Kelley":[["f8","roll","ww"],["rock","ww"],["sbh","roll"],["rock","step"],["sbh","drop"]],"Davis":[["drop","ww"],["rock","roll"],["sbh","step"],["f8","ww"],["rock","drop"]],"Cote":[["sbh","roll"],["f8","ww"],["rock","drop"],["sbh","ww"],["roll","step"]],"Knychalski":[["f8","step"],["sbh","roll"],["step","ww"],["f8","rock"],["sbh","drop"]],"Sydney":[["sbh","cflip"],["rock","step"],["f8","roll"],["drop","step"],["rock","cflip"]],"Doucet":[["f8","ww"],["f8","step"],["rock","drop"],["f8","sbh"],["drop","step"]],"Tesa":[["rock","drop"],["roll","step"],["f8","ww"],["sbh","rock"],["f8","roll"]]};
 G.cflip={name:"Catcher flips (with Coach Brooks)",g:"Plyos",how:"Coach Brooks runs this one with you. Grab your gear and find him at the start of this drill.",cues:"Quick feet, quick hands.",mis:"Rushing and losing your feet.",chk:"Did Coach Brooks OK your reps?"};D.guide.cflip=G.cflip;
 const CF=()=>({n:G.cflip.name,txt:"2 sets: 1 yellow (10 oz), 1 red (7.5 oz), 1 white (5 oz)",k:"cflip",eff:"70–80%"});
@@ -89,7 +89,7 @@ function transform(){
     if(sat&&!isC&&!showdownDay)main.push({n:"9-box command",txt:"12 throws · 50 ft",note:"Pick a hole before every throw.",eff:"70–80%",k:"nbox"});
     if(sat&&D.last==="Tesa")main.push({n:"Outfield option",txt:"Playing outfield today? 10 crow-hop throws into the net instead of the Showdown",note:"Your call. Tell Coach which.",eff:"Build to 90%",k:"ofo"});
     // Tesa lighter plan (Dec 16, coach-only reason): ~25% fewer throws, effort 70%, Showdown OK. Remove TESA_LIGHT to end it.
-    if(D.last==="Tesa"&&TESA_LIGHT&&dy.d>=TESA_LIGHT)main.forEach(x=>{
+    if(D.last==="Tesa"&&TESA_LIGHT&&dy.d>=TESA_LIGHT&&dy.d<=TESA_LIGHT_END)main.forEach(x=>{
       if(x.r)x.r=x.r.map(z=>[Math.max(1,Math.round(z[0]*0.75)),...z.slice(1)]);
       if(x.eff)x.eff="70%";
       if(/^Net throws/.test(x.n)){x.txt="8–9 throws";x.note="90 ft into the net · easy, 70%"}
