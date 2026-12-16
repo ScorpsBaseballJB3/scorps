@@ -7,16 +7,16 @@ const P_GAMES=[
  {id:"ss3",name:"Same Spot ×3",rule:"3 throws at the same called hole, then a new hole. A hit scores the hole's number. Hit all 3 and that round doubles. Leftover throws are \"call your shot.\""},
  {id:"gm",name:"Good Miss",rule:"New hole called every throw. Hit it = its number. Hit a hole touching it = 1. Anything else = 0."}];
 const C_GAMES=[
- {id:"cs",name:"Caught Stealing",rule:"Throwdowns from the crouch at the taped box. Hit the box = points. Miss = 0."},
- {id:"qh",name:"Quick Hands",rule:"Partner flips you the ball: catch, transfer, throw. Clean transfer + hit = points. Bobble or miss = 0."},
- {id:"hs",name:"Hot Streak",rule:"Every hit = points. Every 3 hits in a row = bonus points."}];
+ {id:"cs",name:"Caught Stealing",rule:"6 throwdowns from the crouch at the taped box. Hit the box = ½ pt, clean feet and transfer = ½ pt. Smooth and controlled."},
+ {id:"qh",name:"Quick Hands",rule:"Coach flips you the ball: catch, transfer, throw. Hit = ½ pt, clean feet and transfer = ½ pt. Smooth and controlled."},
+ {id:"hs",name:"Hot Streak",rule:"Hit = ½ pt, clean feet and transfer = ½ pt. 3 hits in a row = ½ pt bonus. Smooth and controlled."}];
 function sessions(){const out=[];const d=new Date(2026,11,5),end=new Date(2027,2,6);
   for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay(),s=iso(d);if(w===6||(w===3&&s<="2027-01-02"))out.push(s)}return out}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const SES=sessions();
 function isSession(date){return SES.includes(date)}
 function gameFor(date,catcher){const i=SES.indexOf(date);if(i<0)return null;return (catcher?C_GAMES:P_GAMES)[i%3]}
-function throwsFor(date,catcher){if(catcher)return 8;return date<="2026-12-19"?10:date<="2027-01-09"?12:14}
+function throwsFor(date,catcher){if(catcher)return 6;return date<="2026-12-19"?10:date<="2027-01-09"?12:14}
 function touching(a,b){const ra=Math.floor(a/3),ca=a%3,rb=Math.floor(b/3),cb=b%3;return a!==b&&Math.abs(ra-rb)<=1&&Math.abs(ca-cb)<=1}
 function rnd9(){return Math.floor(Math.random()*9)}
 function key(player,date){return "sd|"+player+"|"+date}
@@ -37,8 +37,10 @@ function newState(date,catcher){
 function score(st){
   let s=0,detail="";const r=st.res;
   if(st.catcher){
-    let run=0;for(const x of r){if(x==="h"){s+=CV;run++;if(st.game==="hs"&&run%3===0)s+=CV}else run=0}
-    return {score:s,hits:r.filter(x=>x==="h").length};
+    // Dec 16: each throw = 1/2 pt for a hit + 1/2 pt for clean feet and transfer ("hc" both, "h" hit only, "c" clean only)
+    const pv=x=>x==="hc"?1:(x==="h"||x==="c")?0.5:0;let run=0,pts=0;
+    for(const x of r){pts+=pv(x);if(x==="hc"||x==="h"){run++;if(st.game==="hs"&&run%3===0)pts+=0.5}else run=0}
+    return {score:Math.round(pts*CV),hits:pts};
   }
   if(st.game==="gm"){r.forEach((x,i)=>{if(typeof x==="number"){const c=st.called[i];if(x===c)s+=VAL[c];else if(touching(x,c))s+=1}})}
   if(st.game==="ss3"){
@@ -82,16 +84,16 @@ function render(el,o){ // o: {player,date,catcher,onSaved}
   const N=throwsFor(o.date,o.catcher);
   if(!st||st.game!==g.id)st=newState(o.date,o.catcher);
   const sc=score(st),i=st.res.length;
-  let h=`<div class="sd"><div class="sdt"><div class="sdn">${g.name}</div><div class="sdc">${N} throws${o.catcher?` · taped box · 55–60 ft · hit = ${CV}`:" · 9-box · 50 ft"}</div></div><div class="sdr">${g.rule}</div>`;
+  let h=`<div class="sd"><div class="sdt"><div class="sdn">${g.name}</div><div class="sdc">${N} throws${o.catcher?` · taped box · 55–60 ft`:" · 9-box · 50 ft"}</div></div><div class="sdr">${g.rule}</div>`;
   if(!st.started){h+=`<button type="button" class="sdgo" data-sdgo>Start the Showdown</button><div class="sdr" style="margin-top:6px">Someone tracks: tap where each throw lands.</div>`}
   else if(!st.done){
     h+=`<div class="sdbar"><span>Throw <b>${i+1}</b> of ${N}</span><span>Score <b>${sc.score}</b></span>${st.game==="sos"?`<span>Ks <b>${sc.ks}</b> · Batter ${sc.bat} · ${sc.balls}–${sc.strikes}</span>`:""}</div>`;
-    if(o.catcher){h+=`<div class="sdbox">TAPED BOX</div><div class="sdbtns"><button type="button" class="sdhit" data-sdm="h">Hit</button><button type="button" class="sdmiss" data-sdm="m">Miss</button>${st.game==="qh"?`<button type="button" class="sdmiss" data-sdm="b">Bobble</button>`:""}</div>`}
+    if(o.catcher){h+=`<div class="sdr" style="margin:4px 0 8px"><b>Smooth and controlled.</b> Hit = ½ pt · clean feet + transfer = ½ pt. Catcher points: <b>${sc.hits}</b> of ${N}</div><div class="sdbox">TAPED BOX</div><div class="sdbtns"><button type="button" class="sdhit" data-sdm="hc">Hit + clean</button><button type="button" class="sdhit" data-sdm="h">Hit only</button><button type="button" class="sdmiss" data-sdm="c">Clean, missed</button><button type="button" class="sdmiss" data-sdm="m">Miss</button></div>`}
     else h+=gridHTML(st,i);
     h+=`${i?`<button type="button" class="sdundo" data-sdu>Undo last throw</button>`:""}`;
   } else {
     const best=+(localStorage.getItem("sdbest|"+o.player)||0);
-    h+=`<div class="sdfin"><div class="sdsc">${sc.score}</div><div>points · ${sc.hits} hits${st.game==="sos"?` · ${sc.ks} K`:""}</div>${sc.score>best&&best>0?`<div class="sdpb">New personal best!</div>`:""}<div class="sdsv">${st.saved===true?"Saved ✓":st.saved==="q"?"Saved on this phone · sends to Coach automatically":"Saving…"}</div></div>`;
+    h+=`<div class="sdfin"><div class="sdsc">${sc.score}</div><div>points · ${o.catcher?sc.hits+" of "+N+" catcher pts":sc.hits+" hits"}${st.game==="sos"?` · ${sc.ks} K`:""}</div>${sc.score>best&&best>0?`<div class="sdpb">New personal best!</div>`:""}<div class="sdsv">${st.saved===true?"Saved ✓":st.saved==="q"?"Saved on this phone · sends to Coach automatically":"Saving…"}</div></div>`;
   }
   h+=`</div>`;el.innerHTML=h;
   el.onclick=e=>{
