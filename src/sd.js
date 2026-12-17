@@ -40,7 +40,7 @@ function score(st){
     // Dec 16: each throw = 1/2 pt for a hit + 1/2 pt for clean feet and transfer ("hc" both, "h" hit only, "c" clean only)
     const pv=x=>x==="hc"?1:(x==="h"||x==="c")?0.5:0;let run=0,pts=0;
     for(const x of r){pts+=pv(x);if(x==="hc"||x==="h"){run++;if(st.game==="hs"&&run%3===0)pts+=0.5}else run=0}
-    return {score:Math.round(pts*CV),hits:pts};
+    return {score:pts,hits:pts}; // Dec 16: catchers show real points (max 6); balancing vs pitchers happens only on the Top Dog board
   }
   if(st.game==="gm"){r.forEach((x,i)=>{if(typeof x==="number"){const c=st.called[i];if(x===c)s+=VAL[c];else if(touching(x,c))s+=1}})}
   if(st.game==="ss3"){
@@ -93,7 +93,7 @@ function render(el,o){ // o: {player,date,catcher,onSaved}
     h+=`${i?`<button type="button" class="sdundo" data-sdu>Undo last throw</button>`:""}`;
   } else {
     const best=+(localStorage.getItem("sdbest|"+o.player)||0);
-    h+=`<div class="sdfin"><div class="sdsc">${sc.score}</div><div>points · ${o.catcher?sc.hits+" of "+N+" catcher pts":sc.hits+" hits"}${st.game==="sos"?` · ${sc.ks} K`:""}</div>${sc.score>best&&best>0?`<div class="sdpb">New personal best!</div>`:""}<div class="sdsv">${st.saved===true?"Saved ✓":st.saved==="q"?"Saved on this phone · sends to Coach automatically":"Saving…"}</div></div>`;
+    h+=`<div class="sdfin"><div class="sdsc">${sc.score}</div><div>${o.catcher?"of "+N+" catcher points":"points · "+sc.hits+" hits"}${st.game==="sos"?` · ${sc.ks} K`:""}</div>${sc.score>best&&best>0?`<div class="sdpb">New personal best!</div>`:""}<div class="sdsv">${st.saved===true?"Saved ✓":st.saved==="q"?"Saved on this phone · sends to Coach automatically":"Saving…"}</div></div>`;
   }
   h+=`</div>`;el.innerHTML=h;
   el.onclick=e=>{
