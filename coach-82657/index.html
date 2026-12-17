@@ -435,7 +435,8 @@ const PD=SDB.doc("meta/patpay2");let S={rates:{wed:"",sat:""},att:{},pays:[]},lo
 const iso=d=>d.toISOString().slice(0,10),today=iso(new Date(Date.now()-new Date().getTimezoneOffset()*60000));
 const days=[];for(let d=new Date("2026-11-04T12:00:00");iso(d)<="2027-03-06";d.setDate(d.getDate()+1)){const w=d.getDay();if(w===3||w===6)days.push({d:iso(d),w:w===3?"wed":"sat"})}
 const OFF=x=>x.d==="2026-12-26"||(x.w==="wed"&&x.d>="2027-01-20");
-const st=x=>S.att[x.d]||(OFF(x)?"off":(x.d<=today?"no":"exp"));
+const PRE={"2026-11-04":"here","2026-11-11":"here","2026-11-18":"here","2026-12-19":"no"}; // from the old coach page + known Saturday out
+const st=x=>S.att[x.d]||PRE[x.d]||(OFF(x)?"off":(x.d<=today?"no":"exp"));
 const $$=n=>"$"+Math.round(n).toLocaleString();
 function calc(){const r={wed:+S.rates.wed||0,sat:+S.rates.sat||0};let earned=0,toJan16=0,season=0;
   days.forEach(x=>{const s=st(x),v=r[x.w];if(s==="here"){earned+=v;if(x.d<="2027-01-16")toJan16+=v;season+=v}else if(s==="exp"){if(x.d<="2027-01-16")toJan16+=v;season+=v}});
