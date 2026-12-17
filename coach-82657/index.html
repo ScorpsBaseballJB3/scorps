@@ -209,6 +209,7 @@ table.pt tr:last-child td{border-bottom:0}
   <details class="sec" id="s-grade"><summary><h2>Grade the session</h2><span class="sm" id="gradeSum"></span></summary><div class="body" id="grade"></div></details>
   <details class="sec" id="s-today"><summary><h2>Today</h2><span class="sm" id="todaySum"></span></summary><div class="body" id="today"></div></details>
   <details class="sec" id="s-sd"><summary><h2>🎯 Showdown + Top Dog</h2><span class="sm">Run a Showdown · points · standings</span></summary><div class="body"><iframe src="../coach-sd-73914/" style="width:100%;height:1500px;border:0;border-radius:12px;background:#06040a" loading="lazy" title="Showdown"></iframe></div></details>
+  <details class="sec" id="s-pat"><summary><h2>💵 Pat pay</h2><span class="sm" id="patSum">Tap to open</span></summary><div class="body" id="pat"></div></details>
   <details class="sec" id="s-chart"><summary><h2>Chart a bullpen</h2><span class="sm" id="chartSum"></span></summary><div class="body" id="chart"></div></details>
   <details class="sec" id="s-check"><summary><h2>Arm checks</h2><span class="sm" id="checkSum"></span></summary><div class="body" id="check"></div></details>
   <details class="sec" id="s-recap"><summary><h2>Recap &amp; progress</h2><span class="sm" id="recapSum"></span></summary><div class="body" id="recap"></div></details>
@@ -423,6 +424,50 @@ document.addEventListener("click",e=>{if(e.target.closest("#dprev,#dnext,#dtoday
 draw();
 if(SHEET.startsWith("https"))fetch(SHEET+"?doc=meta%2Fvelo&key="+encodeURIComponent(ckey(true))).then(r=>r.json()).then(j=>{if(j&&j.exists&&j.data){C.velo=j.data;try{renderVelo();renderRecap()}catch(e){}}}).catch(()=>{});
 if(!SHEET.startsWith("https")){const n=document.createElement("div");n.style.cssText="margin:10px auto;max-width:560px;padding:10px 14px;border:1px dashed #5a3a91;border-radius:12px;color:#c3a2f5;font:500 14px system-ui";n.textContent="Saving (grades, bullpens, arm checks) starts once the Google Sheet is connected.";document.querySelector(".wrap").prepend(n)}
+})();
+</script>
+
+<script>
+/* Pat pay (Dec 17). Pay numbers live ONLY in the private Google Sheet (doc meta/patpay2), never in this public page. */
+(function(){
+const el=document.getElementById("pat"),sum=document.getElementById("patSum");if(!el)return;
+const PD=SDB.doc("meta/patpay2");let S={rates:{wed:"",sat:""},att:{},pays:[]},loaded=false;
+const iso=d=>d.toISOString().slice(0,10),today=iso(new Date(Date.now()-new Date().getTimezoneOffset()*60000));
+const days=[];for(let d=new Date("2026-11-04T12:00:00");iso(d)<="2027-03-06";d.setDate(d.getDate()+1)){const w=d.getDay();if(w===3||w===6)days.push({d:iso(d),w:w===3?"wed":"sat"})}
+const OFF=x=>x.d==="2026-12-26"||(x.w==="wed"&&x.d>="2027-01-20");
+const st=x=>S.att[x.d]||(OFF(x)?"off":(x.d<=today?"no":"exp"));
+const $$=n=>"$"+Math.round(n).toLocaleString();
+function calc(){const r={wed:+S.rates.wed||0,sat:+S.rates.sat||0};let earned=0,toJan16=0,season=0;
+  days.forEach(x=>{const s=st(x),v=r[x.w];if(s==="here"){earned+=v;if(x.d<="2027-01-16")toJan16+=v;season+=v}else if(s==="exp"){if(x.d<="2027-01-16")toJan16+=v;season+=v}});
+  const paid=S.pays.reduce((t,p)=>t+(+p.amt||0),0);return{earned,paid,bal:earned-paid,jan16:toJan16-paid,season,left:season-paid}}
+function save(){PD.set(S)}
+function draw(){
+  if(!loaded){el.innerHTML='<div class="sm">Loading from your sheet…</div>';return}
+  const c=calc(),rs=S.rates.wed&&S.rates.sat;
+  sum.textContent=rs?("Earned "+$$(c.earned)+" · paid "+$$(c.paid)):"Set up";
+  const lab={here:["✓","Here","#2e8b57"],no:["✗","Not there","#b23a48"],exp:["…","Expected","#6b5a8e"],off:["–","Off","#555"]};
+  el.innerHTML=`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <label class="sm">Wed $<input id="pw" inputmode="decimal" value="${S.rates.wed}" style="width:100%;padding:8px;border-radius:10px;border:1px solid #5a3a91;background:#1b1529;color:inherit;font-size:16px"></label>
+    <label class="sm">Sat $<input id="ps" inputmode="decimal" value="${S.rates.sat}" style="width:100%;padding:8px;border-radius:10px;border:1px solid #5a3a91;background:#1b1529;color:inherit;font-size:16px"></label></div>
+  ${rs?`<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:4px">
+    <div style="background:#1b1529;border-radius:12px;padding:10px"><div class="sm">Earned so far</div><b style="font-size:22px">${$$(c.earned)}</b></div>
+    <div style="background:#1b1529;border-radius:12px;padding:10px"><div class="sm">Paid so far</div><b style="font-size:22px">${$$(c.paid)}</b></div>
+    <div style="background:#1b1529;border-radius:12px;padding:10px"><div class="sm">${c.bal<0?"He's ahead by":"You owe now"}</div><b style="font-size:22px">${$$(Math.abs(c.bal))}</b></div>
+    <div style="background:#2a1d45;border-radius:12px;padding:10px"><div class="sm">Jan 16 payment (if he makes the rest)</div><b style="font-size:22px;color:#f5b400">${$$(Math.max(0,c.jan16))}</b></div></div>
+    <div class="sm">Season total if he makes every expected day: <b>${$$(c.season)}</b> · left to pay after that: <b>${$$(c.left)}</b></div>`:`<div class="sm">Type his Wednesday and Saturday rates to start.</div>`}
+  <div style="margin-top:6px;font-weight:800">Payments</div>
+  ${S.pays.map((p,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;background:#1b1529;border-radius:10px;padding:8px 10px"><span>${p.date} · <b>${$$(+p.amt)}</b></span><button type="button" data-pdel="${i}" style="background:none;border:1px solid #5a3a91;color:inherit;border-radius:8px;padding:4px 8px">Remove</button></div>`).join("")||'<div class="sm">None yet.</div>'}
+  <div style="display:grid;grid-template-columns:1fr 1fr auto;gap:6px"><input id="pa" inputmode="decimal" placeholder="Amount" style="padding:8px;border-radius:10px;border:1px solid #5a3a91;background:#1b1529;color:inherit;font-size:16px"><input id="pdt" type="date" value="${today}" style="padding:8px;border-radius:10px;border:1px solid #5a3a91;background:#1b1529;color:inherit;font-size:16px"><button type="button" id="padd" style="border-radius:10px;border:0;background:#9b6ce0;color:#160b28;font-weight:800;padding:0 12px">Add</button></div>
+  <div style="margin-top:6px;font-weight:800">Attendance <span class="sm">(tap a day to change it)</span></div>
+  <div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px">${days.map(x=>{const s=st(x),L=lab[s],dt=new Date(x.d+"T12:00:00");return `<button type="button" data-pd="${x.d}" style="display:flex;justify-content:space-between;align-items:center;min-height:44px;padding:6px 10px;border-radius:10px;border:1.5px solid ${L[2]};background:#14101f;color:inherit;font:600 14px system-ui"><span>${x.w==="wed"?"Wed":"Sat"} ${dt.toLocaleDateString("en-US",{month:"short",day:"numeric"})}</span><span style="color:${L[2]}">${L[0]} ${L[1]}</span></button>`}).join("")}</div>`;
+}
+el.addEventListener("change",e=>{if(e.target.id==="pw"||e.target.id==="ps"){S.rates[e.target.id==="pw"?"wed":"sat"]=e.target.value.trim();save();draw()}});
+el.addEventListener("click",e=>{
+  const b=e.target.closest("[data-pd]");if(b){const x=days.find(y=>y.d===b.dataset.pd),order=x.d<=today?["no","here","off"]:["exp","here","no","off"],cur=st(x),i=order.indexOf(cur);S.att[x.d]=order[(i+1)%order.length];save();draw();return}
+  const del=e.target.closest("[data-pdel]");if(del){S.pays.splice(+del.dataset.pdel,1);save();draw();return}
+  if(e.target.id==="padd"){const a=parseFloat(document.getElementById("pa").value),d=document.getElementById("pdt").value;if(!(a>0)||!d)return;S.pays.push({date:d,amt:a});S.pays.sort((p,q)=>p.date<q.date?-1:1);save();draw()}
+});
+document.getElementById("s-pat").addEventListener("toggle",function once(){if(!this.open||loaded)return;PD.onSnapshot(snap=>{if(snap.exists){const d=snap.data()||{};S={rates:d.rates||{wed:"",sat:""},att:d.att||{},pays:d.pays||[]}}loaded=true;draw()},()=>{loaded=true;draw()});draw()});
 })();
 </script>
 </html>
