@@ -428,10 +428,10 @@ if(!SHEET.startsWith("https")){const n=document.createElement("div");n.style.css
 </script>
 
 <script>
-/* Pat pay (Dec 17). Pay numbers live ONLY in the private Google Sheet (doc meta/patpay2), never in this public page. */
+/* Pat pay. Coach chose (Dec 17) to keep default rates + first payment in this page so nothing needs typing. */
 (function(){
 const el=document.getElementById("pat"),sum=document.getElementById("patSum");if(!el)return;
-const PD=SDB.doc("meta/patpay2");let S={rates:{wed:"",sat:""},att:{},pays:[]},loaded=false;
+const PD=SDB.doc("meta/patpay2");const DEF_R={wed:"60",sat:"50"},DEF_P=[{date:"2026-11-04",amt:310}];let S={rates:{...DEF_R},att:{},pays:DEF_P.slice()},loaded=false;
 const iso=d=>d.toISOString().slice(0,10),today=iso(new Date(Date.now()-new Date().getTimezoneOffset()*60000));
 const days=[];for(let d=new Date("2026-11-04T12:00:00");iso(d)<="2027-03-06";d.setDate(d.getDate()+1)){const w=d.getDay();if(w===3||w===6)days.push({d:iso(d),w:w===3?"wed":"sat"})}
 const OFF=x=>x.d==="2026-12-26"||(x.w==="wed"&&x.d>="2027-01-20");
@@ -468,7 +468,7 @@ el.addEventListener("click",e=>{
   const del=e.target.closest("[data-pdel]");if(del){S.pays.splice(+del.dataset.pdel,1);save();draw();return}
   if(e.target.id==="padd"){const a=parseFloat(document.getElementById("pa").value),d=document.getElementById("pdt").value;if(!(a>0)||!d)return;S.pays.push({date:d,amt:a});S.pays.sort((p,q)=>p.date<q.date?-1:1);save();draw()}
 });
-document.getElementById("s-pat").addEventListener("toggle",function once(){if(!this.open||loaded)return;PD.onSnapshot(snap=>{if(snap.exists){const d=snap.data()||{};S={rates:d.rates||{wed:"",sat:""},att:d.att||{},pays:d.pays||[]}}loaded=true;draw()},()=>{loaded=true;draw()});draw()});
+document.getElementById("s-pat").addEventListener("toggle",function once(){if(!this.open||loaded)return;PD.onSnapshot(snap=>{if(snap.exists){const d=snap.data()||{};S={rates:(d.rates&&d.rates.wed&&d.rates.sat)?d.rates:{...DEF_R},att:d.att||{},pays:(d.pays&&d.pays.length)?d.pays:DEF_P.slice()}}loaded=true;draw()},()=>{loaded=true;draw()});draw()});
 })();
 </script>
 </html>
