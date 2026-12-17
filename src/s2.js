@@ -142,8 +142,11 @@ document.getElementById("blocks").addEventListener("click",e=>{
 });
 // ---------- Showdown partner scoring (Dec 16): each player scores his partner from his own phone
 const SD_ROSTER=[["Ryan Campion",1],["Cam Carlisle",0],["Cam Cote",0],["Clark Davis",0],["Tyler Doucet",0],["Maddux Fredericks",0],["Liam Kelley",0],["Andrew Knychalski",0],["Nick Miller",0],["Colby Paré",0],["Kenny Pirches",0],["Eli Sydney",1],["Cullen Tesa",0]];
+// Coach-set partners by date (overrides the player's own pick once; Change still works after)
+const SD_PRESET={"2026-12-16":{"Liam Kelley":"Nick Miller"}};
 function sdPartner(blk,d){
   const k="sdpartner|"+d;let who="";try{who=localStorage.getItem(k)||""}catch(e){}
+  const pre=(SD_PRESET[d]||{})[PLAYER];if(pre){let used="";try{used=localStorage.getItem(k+"|preset")||""}catch(e){}if(used!==pre){who=pre;try{localStorage.setItem(k,pre);localStorage.setItem(k+"|preset",pre)}catch(e){}}}
   const me=PLAYER,mine=SD_ROSTER.find(x=>x[0]===me),myC=mine?mine[1]:0;
   const opts=SD_ROSTER.filter(x=>x[0]!==me&&x[1]===myC);
   const note=`<div class="sdr" style="margin-bottom:10px">Your partner scores you on his phone. You score him on yours.</div>`;
