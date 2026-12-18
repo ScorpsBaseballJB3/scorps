@@ -35,6 +35,7 @@ const PAIRS={"Fredericks":[["rock","step"],["drop","ww"],["f8","sbh"],["roll","w
 G.cflip={name:"Catcher flips (with Coach Brooks)",g:"Plyos",how:"Coach Brooks runs this one with you. Grab your gear and find him at the start of this drill.",cues:"Quick feet, quick hands.",mis:"Rushing and losing your feet.",chk:"Did Coach Brooks OK your reps?"};D.guide.cflip=G.cflip;
 const CF=()=>({n:G.cflip.name,txt:"2 sets: 1 yellow (10 oz), 1 red (7.5 oz), 1 white (5 oz)",k:"cflip",eff:"70–80%"});
 const gd=k=>G[k]||D.guide[k]||{name:k};
+const PICK7=["f8","sbh","rock","roll","drop","step","ww"];
 function blockFor(d){return d<"2026-12-23"?0:d<"2027-01-13"?1:d<"2027-02-03"?2:d<"2027-02-24"?3:4}
 function cyc(n){n=Math.max(2,n);return D.nogray?[[n,"10"],[n*2,"8"]]:[[n,"10"],[n,"8"],[n,"5"]]}
 
@@ -78,6 +79,9 @@ function transform(){
       const bump=r=>r.map((x,i)=>[x[0]+(D.nogray?(i?2:1):1),x[1]]);
       const last=sat?bump:(r=>r);
       newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},...pr.map(k=>k==="cflip"?CF():{n:gd(k).name,r:last(cyc(per)),k,eff:"70–80%"})].filter(Boolean);
+      // Pick-your-drill (Dec 18): 3rd plyo drill is the player's choice from the 7; default = planned drill
+      {const p3=newP.find(x=>x.k===pr[0]);if(p3&&pr[0]!=="cflip"){const opt=PICK7.filter(k=>!pr.slice(1).includes(k));let mine=null;try{mine=localStorage.getItem("pick|"+D.last+"|"+dy.d)}catch(e){}
+        p3.pick={d:dy.d,def:pr[0],opt};if(mine&&opt.includes(mine)){p3.k=mine;p3.n=gd(mine).name}}}
     }
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
     if(D.last==="Tesa"&&NO_NET_TESA.includes(dy.d))net.splice(0);
@@ -116,6 +120,7 @@ if(D.last==="Doucet")D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d<"2026-12-03
 const ICON={"Warm-up":"🔥","Throwing":"⚾","Throwing · finish":"⚾","The Showdown":"🎯","Recovery":"🧊","Recovery routine":"🧊","Arm care":"💪","Light mobility":"🧘","Med ball":"🏋️","Med ball tests":"🏋️","Day 1 check-in":"📋"};
 function decorate(){
   const dy=D.weeks[wi].days[di];
+  pickUI(dy);
   document.querySelector(".banner")&&document.querySelector(".banner").classList.add("b2");
   const secs=[...document.querySelectorAll("#blocks details.sec")];
   secs.forEach((s,i)=>{
@@ -159,6 +164,14 @@ function sdPartner(blk,d){
   blk.querySelector("[data-sdchg]").onclick=()=>{try{localStorage.removeItem(k)}catch(x){}sdPartner(blk,d)};
   Showdown.render(blk.querySelector(".sdwrap"),{player:who,date:d,catcher:!!pc,onSaved:loadBoard});
 }
+function pickUI(dy){
+  const BL=dy.blocks||[];BL.forEach((b,bi)=>b.items.forEach((it,ii)=>{if(!it.pick)return;
+    const c=document.querySelector('#blocks .card[data-k="'+CSS.escape(D.last+"|"+dy.d+"|"+bi+"|"+ii)+'"]');if(!c||c.querySelector(".pk7"))return;
+    const box=document.createElement("div");box.className="pk7";box.style.cssText="margin-top:8px";
+    box.innerHTML='<div style="font:800 12px system-ui;letter-spacing:.06em;text-transform:uppercase;color:#f5b400;margin-bottom:6px">⭐ Your pick · choose this drill</div><div style="display:flex;flex-wrap:wrap;gap:6px">'+it.pick.opt.map(k=>'<button type="button" data-pk="'+k+'" style="min-height:40px;padding:6px 10px;border-radius:10px;border:1.5px solid '+(k===it.k?'#f5b400;background:#3a2a10':'#5a3a91;background:#1b1529')+';color:inherit;font:600 14px system-ui">'+esc(gd(k).name)+'</button>').join("")+'</div>';
+    box.addEventListener("click",e=>{const t=e.target.closest("[data-pk]");e.stopPropagation();if(!t)return;const k=t.dataset.pk;
+      try{localStorage.setItem("pick|"+D.last+"|"+dy.d,k)}catch(_){}it.k=k;it.n=gd(k).name;render()},true);
+    (c.firstElementChild||c).appendChild(box)}))}
 const _render=render;
 render=function(){_render();decorate()};
 
