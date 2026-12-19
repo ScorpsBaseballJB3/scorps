@@ -35,6 +35,7 @@ const PAIRS={"Fredericks":[["rock","step"],["drop","ww"],["f8","sbh"],["roll","w
 G.cflip={name:"Catcher flips (with Coach Brooks)",g:"Plyos",how:"Coach Brooks runs this one with you. Grab your gear and find him at the start of this drill.",cues:"Quick feet, quick hands.",mis:"Rushing and losing your feet.",chk:"Did Coach Brooks OK your reps?"};D.guide.cflip=G.cflip;
 const CF=()=>({n:G.cflip.name,txt:"2 sets: 1 yellow (10 oz), 1 red (7.5 oz), 1 white (5 oz)",k:"cflip",eff:"70–80%"});
 const gd=k=>G[k]||D.guide[k]||{name:k};
+const TESA_SD=["2026-12-19"]; // Tesa does the Showdown (no outfield option) these Saturdays
 const PICK7=["f8","sbh","rock","roll","drop","step","ww"];
 function blockFor(d){return d<"2026-12-23"?0:d<"2027-01-13"?1:d<"2027-02-03"?2:d<"2027-02-24"?3:4}
 function cyc(n){n=Math.max(2,n);return D.nogray?[[n,"10"],[n*2,"8"]]:[[n,"10"],[n,"8"],[n,"5"]]}
@@ -91,7 +92,7 @@ function transform(){
     net.forEach(x=>{if(/^Net throws/.test(x.n)){x.txt="10–12 throws";x.note="90 ft into the net · "+(x.eff?x.eff.replace(/^Build/,"build"):"build to 75–85%").replace(/^(\d)/,"build to $1")}});
     let main=[...newP,...net];
     if(sat&&!isC&&!showdownDay)main.push({n:"9-box command",txt:"12 throws · 50 ft",note:"Pick a hole before every throw.",eff:"70–80%",k:"nbox"});
-    if(sat&&D.last==="Tesa")main.push({n:"Outfield option",txt:"Playing outfield today? 10 crow-hop throws into the net instead of the Showdown",note:"Your call. Tell Coach which.",eff:"Build to 90%",k:"ofo"});
+    if(sat&&D.last==="Tesa"&&!TESA_SD.includes(dy.d))main.push({n:"Outfield option",txt:"Playing outfield today? 10 crow-hop throws into the net instead of the Showdown",note:"Your call. Tell Coach which.",eff:"Build to 90%",k:"ofo"});
     // Tesa lighter plan (Dec 16, coach-only reason): ~25% fewer throws, effort 70%, Showdown OK. Remove TESA_LIGHT to end it.
     if(D.last==="Tesa"&&TESA_LIGHT&&dy.d>=TESA_LIGHT&&dy.d<=TESA_LIGHT_END)main.forEach(x=>{
       if(x.r)x.r=x.r.map(z=>[Math.max(1,Math.round(z[0]*0.75)),...z.slice(1)]);
