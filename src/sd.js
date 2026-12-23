@@ -10,13 +10,15 @@ const C_GAMES=[
  {id:"cs",name:"Caught Stealing",rule:"6 throwdowns from the crouch at the taped box. Hit the box = ½ pt, clean feet and transfer = ½ pt. Smooth and controlled."},
  {id:"qh",name:"Quick Hands",rule:"Coach flips you the ball: catch, transfer, throw. Hit = ½ pt, clean feet and transfer = ½ pt. Smooth and controlled."},
  {id:"hs",name:"Hot Streak",rule:"Hit = ½ pt, clean feet and transfer = ½ pt. 3 hits in a row = ½ pt bonus. Smooth and controlled."}];
+// Special pitcher nights (no Showdown game): 9-box hits, anywhere in the box counts. Catchers unchanged.
+const SPECIAL={"2026-12-23":{id:"bx",name:"9-Box Hits",n:12,rule:"12 pitches into the 9-box. Anywhere in the box counts. Tap the box if it's in, Miss if not. Score = how many hit."}};
 function sessions(){const out=[];const d=new Date(2026,11,5),end=new Date(2027,2,6);
   for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay(),s=iso(d);if(w===6||(w===3&&s<="2027-01-02"))out.push(s)}return out}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const SES=sessions();
 function isSession(date){return SES.includes(date)}
-function gameFor(date,catcher){const i=SES.indexOf(date);if(i<0)return null;return (catcher?C_GAMES:P_GAMES)[i%3]}
-function throwsFor(date,catcher){if(catcher)return 6;return date<="2026-12-19"?10:date<="2027-01-09"?12:14}
+function gameFor(date,catcher){if(!catcher&&SPECIAL[date])return SPECIAL[date];const i=SES.indexOf(date);if(i<0)return null;return (catcher?C_GAMES:P_GAMES)[i%3]}
+function throwsFor(date,catcher){if(catcher)return 6;if(SPECIAL[date])return SPECIAL[date].n;return date<="2026-12-19"?10:date<="2027-01-09"?12:14}
 function touching(a,b){const ra=Math.floor(a/3),ca=a%3,rb=Math.floor(b/3),cb=b%3;return a!==b&&Math.abs(ra-rb)<=1&&Math.abs(ca-cb)<=1}
 function rnd9(){return Math.floor(Math.random()*9)}
 function key(player,date){return "sd|"+player+"|"+date}
@@ -28,7 +30,8 @@ function setCV(v){if(v>=3&&v<=10)CV=Math.round(v)}
 function newState(date,catcher){
   const g=gameFor(date,catcher),N=throwsFor(date,catcher),called=[];
   if(!catcher){
-    if(g.id==="ss3"){const R=Math.floor(N/3);for(let r=0;r<R;r++){const h=rnd9();called.push(h,h,h)}while(called.length<N)called.push(-1)}
+    if(g.id==="bx"){for(let i=0;i<N;i++)called.push(-2)}
+    else if(g.id==="ss3"){const R=Math.floor(N/3);for(let r=0;r<R;r++){const h=rnd9();called.push(h,h,h)}while(called.length<N)called.push(-1)}
     else for(let i=0;i<N;i++)called.push(rnd9());
   }
   return {game:g.id,N,called,res:[],calls:{},done:false,saved:false,started:false,catcher:!!catcher};
@@ -42,6 +45,7 @@ function score(st){
     for(const x of r){pts+=pv(x);if(x==="hc"||x==="h"){run++;if(st.game==="hs"&&run%3===0)pts+=0.5}else run=0}
     return {score:pts,hits:pts}; // Dec 16: catchers show real points (max 6); balancing vs pitchers happens only on the Top Dog board
   }
+  if(st.game==="bx"){s=r.filter(x=>typeof x==="number").length}
   if(st.game==="gm"){r.forEach((x,i)=>{if(typeof x==="number"){const c=st.called[i];if(x===c)s+=VAL[c];else if(touching(x,c))s+=1}})}
   if(st.game==="ss3"){
     for(let i=0;i<r.length;i++){
