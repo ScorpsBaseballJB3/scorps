@@ -36,7 +36,8 @@ G.cflip={name:"Catcher flips (with Coach Brooks)",g:"Plyos",how:"Coach Brooks ru
 const CF=()=>({n:G.cflip.name,txt:"2 sets: 1 yellow (10 oz), 1 red (7.5 oz), 1 white (5 oz)",k:"cflip",eff:"70–80%"});
 const gd=k=>G[k]||D.guide[k]||{name:k};
 const TESA_SD=["2026-12-19"]; // Tesa does the Showdown (no outfield option) these Saturdays
-const PICK7=["f8","sbh","rock","roll","drop","step","ww"];
+G.hop={name:"Hop-back throws",g:"Plyos",how:"Start: sideways to the wall, 9–11 ft away.\nMove: small hop back onto your back leg and sink into the back hip.\nFinish: as soon as you land, stride and throw. No pause.",cues:"Land loaded, then go.",mis:"Landing stiff and stopping before the throw.",chk:"Landed in the back hip and went right away?",set:{k:"side",d:"9–11 ft",t:"Sideways to the wall, glove shoulder toward it, 9–11 ft away.",w:"wall"}};D.guide.hop=G.hop;
+const PICK7=["f8","sbh","rock","roll","drop","step","ww","hop"];
 function blockFor(d){return d<"2026-12-23"?0:d<"2027-01-13"?1:d<"2027-02-03"?2:d<"2027-02-24"?3:4}
 function cyc(n){n=Math.max(2,n);return D.nogray?[[n,"10"],[n*2,"8"]]:[[n,"10"],[n,"8"],[n,"5"]]}
 
