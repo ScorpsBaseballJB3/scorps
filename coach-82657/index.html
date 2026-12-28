@@ -439,6 +439,17 @@ function renderDates(){const nx=C.dates.find(x=>x.d>=TODAY);$("datesSum").textCo
 function renderAll(){try{renderRF()}catch(e){}renderDate();renderToday();renderChart();renderRecap();renderGrade();renderVelo()}
 (function(){const done=SDATES.filter(d=>d<TODAY).length,n=SDATES.length,p=Math.round(100*done/n);$("left").textContent=n-done;$("leftf").style.width=p+"%";$("leftp").textContent=p+"%"})();
 renderAll();renderFocus();renderCheck();renderRoster();renderDates();rfLoad();setInterval(rfLoad,60000);
+/* Dec 28: open straight to a section (?open=s-chart&kid=slug), smart open by day, unused sections folded into "More" */
+(function(){try{
+  const wrap=document.getElementById("s-roster").parentNode;
+  const more=document.createElement("details");more.className="sec";more.id="s-more";more.innerHTML='<summary><h2>More</h2><span class="sm">Showdown, velo, focus cards, roster</span></summary><div class="body" id="moreb"></div>';
+  wrap.appendChild(more);const mb=more.querySelector("#moreb");
+  ["s-sd","s-velo","s-focus","s-roster"].forEach(id=>{const el=document.getElementById(id);if(el)mb.appendChild(el)});
+  const q=new URLSearchParams(location.search);let id=q.get("open");const kid=q.get("kid");
+  if(kid&&KID[kid]){selK=kid;renderChart();renderRecap()}
+  if(!id){const dw=new Date(TODAY+"T12:00").getDay();id=dw===3?"s-chart":dw===6?"s-grade":"s-check"}
+  const el=document.getElementById(id);if(el){el.open=true;setTimeout(()=>el.scrollIntoView({block:"start"}),250)}
+}catch(e){}})();
 
 /* ---------- live data ---------- */
 (async()=>{try{db=await claude.use("db")}catch(e){db=null}
