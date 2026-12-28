@@ -118,6 +118,7 @@ D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d!==PENDAY)return;(dy.blocks||[]).
 G.catchpen={name:"Catch bullpens",g:"Catching",how:"Start: full gear, set up behind the 9-box.\nMove: give a strong, still target for every pitch.\nFinish: stick it and hold it a second before you throw it back.",cues:"Quiet body, strong target.",mis:"Stabbing at the ball or drifting with it.",chk:"Stuck most pitches?",set:{k:"face",d:"50 ft",t:"Behind the 9-box at 50 ft.",w:"net"}};D.guide.catchpen=G.catchpen;
 G.pen={name:"Bullpen",g:"Bullpen",how:"Start: 5 warm-up pitches.\nMove: 3 glove → 3 arm → 2 up → 2 down → then your pick.\nFinish: compete on every pitch. Drill work is for fixing. This is for competing.",cues:"See the spot. Attack it.",mis:"Aiming the ball instead of throwing it.",chk:"Did you compete on every pitch?",set:{k:"face",d:"50 ft",t:"50 ft from the 9-box.",w:"net"}};D.guide.pen=D.guide.pen||G.pen;
 const PEN_N={"2027-01-06":15,"2027-01-13":15,"2027-01-20":15,"2027-01-27":20,"2027-02-03":20,"2027-02-10":25,"2027-02-17":25,"2027-02-24":30,"2027-03-03":20};
+const MITT='<svg width="1.1em" height="1.1em" viewBox="0 0 24 24" style="vertical-align:-0.18em" aria-label="mitt"><path d="M5 9c0-4 3-7 7-7s7 3 7 7v4c0 5-3.5 9-8 9-3.5 0-6-2.5-6-6z" fill="#b5651d" stroke="#5a2e0c" stroke-width="1.2"/><path d="M8 10c1.5-2 6.5-2 8 0v3c-1.5 1.5-6.5 1.5-8 0z" fill="#8a4a14"/><path d="M12 4v4M9 5l1 3M15 5l-1 3" stroke="#f2d3a0" stroke-width="1" stroke-linecap="round"/></svg>';
 // Dec 28: fixed Wednesday bullpen order + ready-by times; who's caught (others into the 9-box)
 const PEN_ORD=[["Cote","6:00","Sydney"],["Knychalski","6:08","Sydney"],["Pirches","6:15"],["Paré","6:25"],["Carlisle","6:35"],["Kelley","7:35"],["Miller","7:45"],["Davis","7:55"],["Fredericks","8:05","Campion"],["Tesa","8:15","Campion"],["Doucet","8:25","Campion"]];
 const CATCH_FOR={Sydney:{who:"Cote · Knychalski",when:"About 6:00–6:15"},Campion:{who:"Fredericks · Tesa · Doucet",when:"About 8:05–8:35"}};
@@ -132,7 +133,7 @@ D.weeks.flatMap(w=>w.days).forEach(dy=>{
     if(!isC){B.forEach(b=>b.items.forEach(i=>{if(/^Bullpen/.test(i.n)){i.n="Bullpen";i.txt="5 warm-up + "+n+" pitches";i.k="pen";i.eff="Compete";i.big=true;
       i.note="Location: 3 glove → 3 arm → 2 up → 2 down → "+pick+" your pick"+(dy.d>="2027-02-01"?" (Coach gives you a count)":"")+". Fastball + changeup."}}))}
     else{B.forEach(b=>b.items.forEach(i=>{if(i.n==="Throwdowns"){i.n="Catch bullpens";i.txt=(CATCH_FOR[D.last]||{who:"Your group"}).who;i.note="Stick every pitch. Quiet body, strong target.";i.k="catchpen";i.eff="Locked in";delete i.r}}))}
-    const ri=B.findIndex(b=>/^Recovery/.test(b.t));const rb={t:"Bullpen check-in",rf:true,items:[]};
+    const ri=B.findIndex(b=>/^Recovery/.test(b.t));const rb={t:"Bullpen Reflection",rf:true,items:[]};
     if(ri>-1)B.splice(ri,0,rb);else B.push(rb);dy.blocks=B;
   }
   if(dow===4&&!dy.group&&PEN_N[isoAdd(dy.d,-1)]){
@@ -145,7 +146,7 @@ if(D.last==="Doucet")D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d<"2026-12-03
   b.items.forEach(i=>{if(["Band external rotation","Band internal rotation","Band wrist flexion and extension"].includes(i.n))i.txt=i.txt.replace(/^(\d) ×/,(m,n)=>(Math.max(1,+n-1))+" ×")})})});
 
 // ---------- UI: numbered steps, icons, intent, auto-next, Showdown
-const ICON={"Bullpen check-in":"📝","Warm-up":"🔥","Throwing":"⚾","Throwing · finish":"⚾","The Showdown":"🎯","Recovery":"🧊","Recovery routine":"🧊","Arm care":"💪","Light mobility":"🧘","Med ball":"🏋️","Med ball tests":"🏋️","Day 1 check-in":"📋"};
+const ICON={"Bullpen Reflection":"📝","Warm-up":"🔥","Throwing":"⚾","Throwing · finish":"⚾","The Showdown":"🎯","Recovery":"🧊","Recovery routine":"🧊","Arm care":"💪","Light mobility":"🧘","Med ball":"🏋️","Med ball tests":"🏋️","Day 1 check-in":"📋"};
 function decorate(){
   const dy=D.weeks[wi].days[di];
   pickUI(dy);lastGoal(dy);
@@ -158,7 +159,7 @@ function decorate(){
       const g=Showdown.gameFor(SD_START,isC)||{},blk=s.querySelector(".blk");
       blk.innerHTML=`<div class="sdwrap"><div style="background:#2a1d45;border:2px dashed #9b6ce0;border-radius:14px;padding:14px"><div style="font:800 20px var(--display);text-transform:uppercase;letter-spacing:.04em;color:#f5b400">Starts Wednesday, Dec 9</div><p style="margin:6px 0 10px">Nothing to do today. Read how it works so you're ready.</p><div style="font:800 17px var(--display);text-transform:uppercase">First up: ${g.name||""}</div><p style="margin:4px 0 0;color:var(--muted)">${g.rule||""}</p><p style="margin:10px 0 0">Every Showdown earns <b>Top Dog</b> points. Top 5 each session score 5-4-3-2-1.</p></div></div>`;
       s.classList.add("sdsec");
-    }else if(t==="Bullpen check-in"){
+    }else if(t==="Bullpen Reflection"){
       rfUI(s.querySelector(".blk"),dy);s.classList.add("sdsec");
     }else if(t==="The Showdown"){
       const blk=s.querySelector(".blk");sdPartner(blk,dy.d);
@@ -205,7 +206,7 @@ function pickUI(dy){
 const _render=render;
 render=function(){_render();decorate()};
 
-// ---------- Bullpen check-in (reflection) + command (Dec 28)
+// ---------- Bullpen Reflection + command (Dec 28)
 const RFQ=isC?[{g:"Grade your receiving, 1–5"},{q:"Which pitch or pitcher was hardest to catch, and why?"},{q:"What did you do well tonight?"},{q:"What's one thing you'll work on next time?",nx:1}]
  :[{g:"Grade your command, 1–5"},{q:"Where did you miss the most, and what caused it?"},{q:"On your misses, could you feel it before the ball left your hand? What did you feel?"},{q:"On your last pitches (your pick), how did you attack the spot, and how did it go?"},{q:"What's one thing you'll do differently next bullpen?",nx:1}];
 const rfK=d=>"rf|"+PLAYER+"|"+d;
@@ -219,7 +220,7 @@ function TODAYS(){const d=new Date();return d.getFullYear()+"-"+String(d.getMont
 function prevGoal(d){const L=D.weeks.flatMap(w=>w.days).filter(x=>x.d<d&&x.d>=PENDAY&&PEN_N[x.d]).map(x=>x.d).sort();for(let i=L.length-1;i>=0;i--){const o=rfGet(L[i]);if(o&&o.sent){const q=RFQ.findIndex(z=>z.nx);const v=o.a&&o.a[q-1];if(v)return {d:L[i],v}}}return null}
 function tonight(dy){const box=document.getElementById("blocks");if(!box||box.querySelector(".tonight"))return;let h="";
   if(isC){const c=CATCH_FOR[D.last];if(!c)return;h='<div style="font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#c3a2f5">Tonight you catch</div><div style="font:800 22px system-ui;margin-top:4px">'+c.who+'</div><div style="font:600 15px system-ui;opacity:.9">'+c.when+'</div><div style="font:500 13px system-ui;opacity:.8;margin-top:8px">Get your own work done first.</div>'}
-  else{const o=myOrd();if(!o)return;h='<div style="font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#c3a2f5">Tonight\'s bullpen</div><div style="display:flex;align-items:baseline;gap:12px;margin-top:4px"><div style="font:800 46px var(--display);color:#f5b400;line-height:1">#'+o.n+'</div><div><div style="font:800 20px system-ui">Be ready by '+o.t+'</div><div style="font:600 15px system-ui;opacity:.9">'+(o.c?'🧤 '+o.c+' catches you':'🎯 9-box tonight')+'</div></div></div><div style="font:500 13px system-ui;opacity:.8;margin-top:8px">Get yourself warm and ready. If the mound opens early and you\'re ready, go.</div>'}
+  else{const o=myOrd();if(!o)return;h='<div style="font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#c3a2f5">Tonight\'s bullpen</div><div style="display:flex;align-items:baseline;gap:12px;margin-top:4px"><div style="font:800 46px var(--display);color:#f5b400;line-height:1">#'+o.n+'</div><div><div style="font:800 20px system-ui">Be ready by '+o.t+'</div><div style="font:600 15px system-ui;opacity:.9">'+(o.c?MITT+' '+o.c+' catches you':'🎯 9-box tonight')+'</div></div></div><div style="font:500 13px system-ui;opacity:.8;margin-top:8px">Get yourself warm and ready. If the mound opens early and you\'re ready, go.</div>'}
   const el=document.createElement("div");el.className="tonight";el.style.cssText="background:#2a1d45;border:2px solid #9b6ce0;border-radius:16px;padding:14px 16px;margin:0 0 12px";el.innerHTML=h;box.prepend(el)}
 function lastGoal(dy){if(!PEN_N[dy.d]||!dy.group)return;tonight(dy);const g=prevGoal(dy.d);if(!g)return;const box=document.getElementById("blocks");if(!box||box.querySelector(".lastgoal"))return;
   const el=document.createElement("div");el.className="lastgoal";el.style.cssText="background:#3a2a10;border:2px solid #f5b400;border-radius:14px;padding:12px 14px;margin:0 0 12px";
@@ -242,7 +243,7 @@ function rfUI(blk,dy){if(!blk)return;let o=rfGet(dy.d)||{g:0,w:"",a:[]};
   const pk=PEN_N[dy.d]?PEN_N[dy.d]-10:5;
   const Q=RFQ.map(x=>x.q?x.q.replace("your last pitches (your pick)","your last "+pk+" (your pick)"):x.q);
   const pen=PENS&&PENS.find(x=>x.date===dy.d),cm=pen&&cmdOf(pen.p);
-  if(o.sent){blk.innerHTML='<div style="background:#13261c;border:2px solid #3fb27f;border-radius:14px;padding:14px"><div style="font:800 18px var(--display);text-transform:uppercase">Check-in sent ✓</div><div style="display:flex;gap:16px;margin-top:8px"><div><div style="font:800 32px var(--display)">'+o.g+'<small>/5</small></div><div style="font:600 12px system-ui;opacity:.8">You</div></div>'+(isC?'':'<div><div style="font:800 32px var(--display);color:#f5b400">'+(cm?cm.pct+'%':'–')+'</div><div style="font:600 12px system-ui;opacity:.8">Coach chart · command</div></div>')+'</div>'+(!isC&&!cm?'<div style="font:500 13px system-ui;opacity:.75;margin-top:6px">Coach\'s chart shows here once he\'s done charting.</div>':'')+'<button type="button" data-rfedit style="margin-top:10px;background:none;border:1px solid #3fb27f;color:inherit;border-radius:10px;padding:8px 12px;font:600 14px system-ui">Edit my answers</button></div>';
+  if(o.sent){blk.innerHTML='<div style="background:#13261c;border:2px solid #3fb27f;border-radius:14px;padding:14px"><div style="font:800 18px var(--display);text-transform:uppercase">Reflection sent ✓</div><div style="display:flex;gap:16px;margin-top:8px"><div><div style="font:800 32px var(--display)">'+o.g+'<small>/5</small></div><div style="font:600 12px system-ui;opacity:.8">You</div></div>'+(isC?'':'<div><div style="font:800 32px var(--display);color:#f5b400">'+(cm?cm.pct+'%':'–')+'</div><div style="font:600 12px system-ui;opacity:.8">Coach chart · command</div></div>')+'</div>'+(!isC&&!cm?'<div style="font:500 13px system-ui;opacity:.75;margin-top:6px">Coach\'s chart shows here once he\'s done charting.</div>':'')+'<button type="button" data-rfedit style="margin-top:10px;background:none;border:1px solid #3fb27f;color:inherit;border-radius:10px;padding:8px 12px;font:600 14px system-ui">Edit my answers</button></div>';
     blk.querySelector("[data-rfedit]").onclick=e=>{e.stopPropagation();o.sent=false;rfSet(dy.d,o);rfUI(blk,dy)};return}
   const ta=(i,v,ph)=>'<textarea data-rfa="'+i+'" maxlength="200" rows="2" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;margin-top:6px;border-radius:10px;border:1.5px solid #5a3a91;background:#1b1529;color:inherit;font:500 16px system-ui;padding:10px">'+esc(v||"")+'</textarea>';
   let h='<div style="font:500 14px system-ui;opacity:.85;margin-bottom:10px">'+(isC?'Once tonight, for all the guys you caught.':'Right after your bullpen.')+' Think about it. At least 3 words each.</div>';

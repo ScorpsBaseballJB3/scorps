@@ -213,7 +213,7 @@ table.pt tr:last-child td{border-bottom:0}
   <details class="sec" id="s-chart"><summary><h2>Chart a bullpen</h2><span class="sm" id="chartSum"></span></summary><div class="body" id="chart"></div></details>
   <details class="sec" id="s-check"><summary><h2>Arm checks</h2><span class="sm" id="checkSum"></span></summary><div class="body" id="check"></div></details>
   <details class="sec" id="s-recap"><summary><h2>Recap &amp; progress</h2><span class="sm" id="recapSum"></span></summary><div class="body" id="recap"></div></details>
-  <details class="sec" id="s-rf"><summary><h2>📝 Bullpen check-ins</h2><span class="sm" id="rfSum"></span></summary><div class="body" id="rfl"></div></details>
+  <details class="sec" id="s-rf"><summary><h2>📝 Bullpen Reflections</h2><span class="sm" id="rfSum"></span></summary><div class="body" id="rfl"></div></details>
   <details class="sec" id="s-velo"><summary><h2>Velo &amp; grades</h2><span class="sm" id="veloSum"></span></summary><div class="body" id="velo"></div></details>
   <details class="sec" id="s-focus"><summary><h2>My focus cards</h2><span class="sm" id="focusSum"></span></summary><div class="body" id="focus"></div></details>
   <details class="sec" id="s-dates"><summary><h2>Key dates</h2><span class="sm" id="datesSum"></span></summary><div class="body" id="dates"></div></details>
@@ -334,7 +334,7 @@ function renderChart(){const S=C.sess[selD],ks=penKids(),el=$("chart");
   if(isPenWed(selD))withPen.sort((a,b)=>(ordOf(a.s)<0?99:ordOf(a.s))-(ordOf(b.s)<0?99:ordOf(b.s)));
   if(!selK&&withPen.length)selK=withPen.find(k=>!((pens[k.s+"_"+selD]||{}).p||[]).length)?.s||withPen[0].s;
   const order=[...withPen,...ks.filter(k=>!S[k.s].pen)];
-  let h=`<div class="picker" role="group" aria-label="Pick a player">${order.map(k=>{const n=((pens[k.s+"_"+selD]||{}).p||[]).length;return `<button type="button" data-k="${k.s}" aria-pressed="${selK===k.s}" class="${n?"has":""}">${isPenWed(selD)&&ordOf(k.s)>-1?"#"+((ordOf(k.s)%5===ordOf(k.s)&&ordOf(k.s)<5)?ordOf(k.s)+1:ordOf(k.s)-4)+" ":""}${esc(k.l)}<small>${isPenWed(selD)&&readyOf(k.s)?readyOf(k.s)+" · ":""}${S[k.s].pen?"pen "+S[k.s].pen:"no pen"}${n?" · "+n:""}${catOf(k.s)?" · 🧤":""}</small></button>`}).join("")}</div>`;
+  let h=`<div class="picker" role="group" aria-label="Pick a player">${order.map(k=>{const n=((pens[k.s+"_"+selD]||{}).p||[]).length;return `<button type="button" data-k="${k.s}" aria-pressed="${selK===k.s}" class="${n?"has":""}">${isPenWed(selD)&&ordOf(k.s)>-1?"#"+((ordOf(k.s)%5===ordOf(k.s)&&ordOf(k.s)<5)?ordOf(k.s)+1:ordOf(k.s)-4)+" ":""}${esc(k.l)}<small>${isPenWed(selD)&&readyOf(k.s)?readyOf(k.s)+" · ":""}${S[k.s].pen?"pen "+S[k.s].pen:"no pen"}${n?" · "+n:""}${catOf(k.s)?" · <svg width='1.1em' height='1.1em' viewBox='0 0 24 24' style='vertical-align:-0.18em' aria-label='mitt'><path d='M5 9c0-4 3-7 7-7s7 3 7 7v4c0 5-3.5 9-8 9-3.5 0-6-2.5-6-6z' fill='#b5651d' stroke='#5a2e0c' stroke-width='1.2'/><path d='M8 10c1.5-2 6.5-2 8 0v3c-1.5 1.5-6.5 1.5-8 0z' fill='#8a4a14'/><path d='M12 4v4M9 5l1 3M15 5l-1 3' stroke='#f2d3a0' stroke-width='1' stroke-linecap='round'/></svg>":""}</small></button>`}).join("")}</div>`;
   if(!db)h+=`<div class="note">Charting saves to this page. Open it signed in to claude.ai to chart. Everything else on the page still works.</div>`;
   if(!withPen.length)h+=`<div class="empty">No bullpens on the schedule this day. You can still pick a player and chart extra pitches.</div>`;
   if(!selK){el.innerHTML=h;wirePicker();return}
@@ -388,8 +388,8 @@ function rfCard(r){const d=r.data||{},k=kidByName(r.player),Q=r.role==="Catcher"
   if(k&&!k.cat){const P=((pens[k.s+"_"+r.date]||{}).p||[]).filter(p=>p.tg);if(P.length){const v=Math.round(100*P.filter(hitT).length/P.length);const flag=(d.g>=4&&v<50)||(d.g<=2&&v>=70);cm=`<span class="pchip ${flag?"":"k"}" style="${flag?"background:#5a1830;color:#ffd2dd":""}">Chart ${v}%${flag?" · doesn't match":""}</span>`}}
   return `<div style="border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:8px 0"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><b>${esc(r.player)}</b><span><span class="pchip">${r.role} · ${d.g||"–"}/5</span>${cm}</span></div><div style="margin-top:6px"><i>Why:</i> ${esc(d.w||"")}</div>${(d.a||[]).map((x,i)=>x?`<div style="margin-top:4px"><i>${Q[i]||""}:</i> ${esc(x)}</div>`:"").join("")}</div>`}
 function renderRF(){const el=$("rfl");if(!el)return;const L=RF.filter(r=>r.date===selD);$("rfSum").textContent=L.length?L.length+" in":"";
-  el.innerHTML=L.length?L.map(rfCard).join(""):`<div class="empty">${RF.length?"No check-ins for "+fmt(selD)+".":"Players send these right after their bullpen (starts Jan 6). Needs the sheet update on your laptop first."}</div>`}
-function rfFor(s,d){const k=KID[s];if(!k)return "";const r=RF.find(x=>x.date===d&&x.player===k.f+" "+k.l);return r?`<div class="sub" style="margin-top:12px">His check-in</div>${rfCard(r)}`:""}
+  el.innerHTML=L.length?L.map(rfCard).join(""):`<div class="empty">${RF.length?"No reflections for "+fmt(selD)+".":"Players send these right after their bullpen (starts Jan 6)."}</div>`}
+function rfFor(s,d){const k=KID[s];if(!k)return "";const r=RF.find(x=>x.date===d&&x.player===k.f+" "+k.l);return r?`<div class="sub" style="margin-top:12px">His reflection</div>${rfCard(r)}`:""}
 /* ---------- grades ---------- */
 function renderGrade(){const S=C.sess[selD],ks=C.kids.filter(k=>S[k.s]),G=grades[selD]||{g:{},n:{}};
   const done=ks.filter(k=>G.g&&G.g[k.s]).length;$("gradeSum").textContent=done+" / "+ks.length+" graded";
