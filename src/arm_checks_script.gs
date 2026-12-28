@@ -3,7 +3,7 @@
 // 1) Run setup once.  2) Deploy > New deployment > Web app,
 //    Execute as: Me, Who has access: Anyone. Send the /exec URL to Claude.
 
-const ARM = "Arm checks", SD = "Showdown", PTS = "Points", DOCS = "Coach data", SET = "Settings";
+const ARM = "Arm checks", SD = "Showdown", PTS = "Points", DOCS = "Coach data", SET = "Settings", REF = "Reflections";
 
 function setup() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -51,6 +51,16 @@ function doPost(e) {
       sh.appendRow([path, json, new Date()]);
       return out("ok");
     }
+    if (b.type === "reflect") { // Dec 28: bullpen check-ins (pitchers per pen, catchers once a night)
+      let sh = ss.getSheetByName(REF);
+      if (!sh) { sh = ss.insertSheet(REF); sh.getRange(1, 1, 1, 11).setValues([["Logged", "Date", "Player", "Role", "Grade", "Why", "Answer 1", "Answer 2", "Answer 3", "Answer 4", "JSON"]]).setFontWeight("bold").setBackground("#3a2363").setFontColor("#ffffff"); sh.setFrozenRows(1); }
+      const role = b.role === "Catcher" ? "Catcher" : "Pitcher", a = (b.a || []).map(x => String(x || "").slice(0, 200));
+      replaceRow(sh, date, player, role);
+      sh.insertRowAfter(1);
+      sh.getRange(2, 1, 1, 11).setValues([[new Date(), date, player, role, Number(b.grade) || "", String(b.why || "").slice(0, 200), a[0] || "", a[1] || "", a[2] || "", a[3] || "", JSON.stringify({ g: Number(b.grade) || 0, w: String(b.why || "").slice(0, 200), a })]]);
+      sh.getRange(2, 2).setNumberFormat("@");
+      return out("ok");
+    }
     if (b.type === "points") {
       const sh = ss.getSheetByName(PTS);
       sh.insertRowAfter(1);
@@ -95,6 +105,16 @@ function replaceRow(sh, date, player, when) {
 function doGet(e) {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   const q = (e && e.parameter) || {};
+  if (q.mine) { // Dec 28: a player's own charted bullpens (pitch locations only), no key
+    const slug = String(q.mine).toLowerCase().replace(/[^a-z]/g, "").slice(0, 20), pre = "pens/" + slug + "_";
+    const pens = rowsOf(ss.getSheetByName(DOCS), 2).filter(r => String(r[0]).indexOf(pre) === 0).map(r => { const d = safe(r[1]); return { date: d.date, p: d.p || [] }; });
+    return json({ pens });
+  }
+  if (q.reflect) {
+    if (String(q.key || "") !== coachKey()) return json({ denied: true });
+    const rows = rowsOf(ss.getSheetByName(REF), 11).slice(0, 600);
+    return json({ reflect: rows.map(r => ({ date: r[1], player: r[2], role: r[3], data: safe(r[10]) })) });
+  }
   if (q.docs || q.doc || q.arm) {
     if (String(q.key || "") !== coachKey()) return json({ denied: true });
     if (q.arm) {

@@ -13,7 +13,7 @@ const C_GAMES=[
 // Special pitcher nights (no Showdown game): 9-box hits, anywhere in the box counts. Catchers unchanged.
 const SPECIAL={"2026-12-23":{id:"bx",name:"9-Box Hits",n:12,rule:"12 pitches into the 9-box. Anywhere in the box counts. Tap the box if it's in, Miss if not. Score = how many hit."}};
 function sessions(){const out=[];const d=new Date(2026,11,5),end=new Date(2027,2,6);
-  for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay(),s=iso(d);if(w===6||(w===3&&s<="2027-01-02"))out.push(s)}return out}
+  for(;d<=end;d.setDate(d.getDate()+1)){const w=d.getDay(),s=iso(d);if((w===6||w===3)&&s<="2027-01-02")out.push(s) /* Showdown paused from Jan 3 (Dec 28) */}return out}
 function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 const SES=sessions();
 function isSession(date){return SES.includes(date)}

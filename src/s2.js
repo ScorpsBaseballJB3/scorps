@@ -82,8 +82,8 @@ function transform(){
       const last=sat?bump:(r=>r);
       newP=[rev,{n:G.hk.name,r:cyc(per),k:"hk",eff:"70–80%"},...pr.map(k=>k==="cflip"?CF():{n:gd(k).name,r:last(cyc(per)),k,eff:"70–80%"})].filter(Boolean);
       // Pick-your-drill (Dec 18): 3rd plyo drill is the player's choice from the 7; default = planned drill
-      {const p3=newP.find(x=>x.k===pr[0]);if(p3&&pr[0]!=="cflip"){const opt=PICK7.filter(k=>!pr.slice(1).includes(k));let mine=null;try{mine=localStorage.getItem("pick|"+D.last+"|"+dy.d)}catch(e){}
-        p3.pick={d:dy.d,def:pr[0],opt};if(mine&&opt.includes(mine)){p3.k=mine;p3.n=gd(mine).name}}}
+      {const slot=(wed&&dy.d>=PENDAY)?pr[pr.length-1]:pr[0];const p3=newP.find(x=>x.k===slot);if(p3&&slot!=="cflip"){const opt=PICK7.filter(k=>!pr.filter(z=>z!==slot).includes(k));let mine=null;try{mine=localStorage.getItem("pick|"+D.last+"|"+dy.d)}catch(e){}
+        p3.pick={d:dy.d,def:slot,opt};if(mine&&opt.includes(mine)){p3.k=mine;p3.n=gd(mine).name}}}
     }
     const net=rest.filter(x=>/^Net throws|^Long toss/.test(x.n)), after=rest.filter(x=>!/^Net throws|^Long toss/.test(x.n));
     if(D.last==="Tesa"&&NO_NET_TESA.includes(dy.d))net.splice(0);
@@ -114,15 +114,38 @@ function transform(){
 transform();
 // first bullpen (Jan 6) = 15 pitches for everyone
 D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d!==PENDAY)return;(dy.blocks||[]).forEach(b=>b.items.forEach(i=>{if(/^Bullpen/.test(i.n))i.txt="5 warm-up + 15 pitches"}))});
+// ---------- Bullpen Wednesdays (Dec 28): location bullpens, no net throws, catchers catch their group, reflection, day-after recovery
+G.catchpen={name:"Catch bullpens",g:"Catching",how:"Start: full gear, set up behind the 9-box.\nMove: give a strong, still target for every pitch.\nFinish: stick it and hold it a second before you throw it back.",cues:"Quiet body, strong target.",mis:"Stabbing at the ball or drifting with it.",chk:"Stuck most pitches?",set:{k:"face",d:"50 ft",t:"Behind the 9-box at 50 ft.",w:"net"}};D.guide.catchpen=G.catchpen;
+G.pen={name:"Bullpen",g:"Bullpen",how:"Start: 5 warm-up pitches.\nMove: hit the target Coach calls: 3 glove side, 3 arm side, 2 up, 2 down, then your pick.\nFinish: compete on every pitch. Drill work is for fixing. This is for competing.",cues:"See the spot. Attack it.",mis:"Aiming the ball instead of throwing it.",chk:"Did you compete on every pitch?",set:{k:"face",d:"50 ft",t:"50 ft from the 9-box.",w:"net"}};D.guide.pen=D.guide.pen||G.pen;
+const PEN_N={"2027-01-06":15,"2027-01-13":15,"2027-01-20":15,"2027-01-27":20,"2027-02-03":20,"2027-02-10":25,"2027-02-17":25,"2027-02-24":30,"2027-03-03":20};
+const WEDC=g=>/^5:30/.test(g||"")?"Sydney":"Campion"; // Sydney catches group 1, Campion group 2
+function isoAdd(s,n){const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+D.weeks.flatMap(w=>w.days).forEach(dy=>{
+  if(dy.d<PENDAY)return;
+  const dow=new Date(dy.d+"T12:00").getDay(),B=dy.blocks||[];
+  if(dow===3&&dy.group&&PEN_N[dy.d]){
+    const n=PEN_N[dy.d],pick=n-10;
+    B.forEach(b=>{b.items=b.items.filter(i=>!/^Net throws|^Long toss|^Pulldowns/.test(i.n))});B.splice(0,B.length,...B.filter(b=>b.items.length||b.sd||b.rf||!/^Throwing/.test(b.t)));
+    if(!isC){B.forEach(b=>b.items.forEach(i=>{if(/^Bullpen/.test(i.n)){i.n="Bullpen";i.txt="5 warm-up + "+n+" pitches";i.k="pen";i.eff="Compete";i.big=true;
+      i.note="Location. 3 glove side · 3 arm side · 2 up · 2 down · then "+pick+" your pick"+(dy.d>="2027-02-01"?" (Coach gives you a count)":"")+". Fastball + changeup. "+WEDC(dy.group)+" catches you."}}))}
+    else{B.forEach(b=>b.items.forEach(i=>{if(i.n==="Throwdowns"){i.n="Catch bullpens";i.txt="Every pitcher in your group";i.note="Stick every pitch. Quiet body, strong target.";i.k="catchpen";i.eff="Locked in";delete i.r}}))}
+    const ri=B.findIndex(b=>/^Recovery/.test(b.t));const rb={t:"Bullpen check-in",rf:true,items:[]};
+    if(ri>-1)B.splice(ri,0,rb);else B.push(rb);dy.blocks=B;
+  }
+  if(dow===4&&!dy.group&&PEN_N[isoAdd(dy.d,-1)]){
+    dy.title="Off day · bullpen recovery (optional)";
+    dy.blocks=[{t:"Recovery routine",items:[{n:"Light band pull-aparts",txt:"1 × 12",note:"Optional, 5 minutes. Bands only, easy."},{n:"Open books",txt:"1 × 8 each side"},{n:"Cross-body shoulder stretch",txt:"2 × 30 sec each arm"}]}];
+  }
+});
 // Doucet: home arm care same sets as everyone (undo his extra set)
 if(D.last==="Doucet")D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d<"2026-12-03")return;(dy.blocks||[]).forEach(b=>{if(b.t!=="Arm care")return;
   b.items.forEach(i=>{if(["Band external rotation","Band internal rotation","Band wrist flexion and extension"].includes(i.n))i.txt=i.txt.replace(/^(\d) ×/,(m,n)=>(Math.max(1,+n-1))+" ×")})})});
 
 // ---------- UI: numbered steps, icons, intent, auto-next, Showdown
-const ICON={"Warm-up":"🔥","Throwing":"⚾","Throwing · finish":"⚾","The Showdown":"🎯","Recovery":"🧊","Recovery routine":"🧊","Arm care":"💪","Light mobility":"🧘","Med ball":"🏋️","Med ball tests":"🏋️","Day 1 check-in":"📋"};
+const ICON={"Bullpen check-in":"📝","Warm-up":"🔥","Throwing":"⚾","Throwing · finish":"⚾","The Showdown":"🎯","Recovery":"🧊","Recovery routine":"🧊","Arm care":"💪","Light mobility":"🧘","Med ball":"🏋️","Med ball tests":"🏋️","Day 1 check-in":"📋"};
 function decorate(){
   const dy=D.weeks[wi].days[di];
-  pickUI(dy);
+  pickUI(dy);lastGoal(dy);
   document.querySelector(".banner")&&document.querySelector(".banner").classList.add("b2");
   const secs=[...document.querySelectorAll("#blocks details.sec")];
   secs.forEach((s,i)=>{
@@ -132,6 +155,8 @@ function decorate(){
       const g=Showdown.gameFor(SD_START,isC)||{},blk=s.querySelector(".blk");
       blk.innerHTML=`<div class="sdwrap"><div style="background:#2a1d45;border:2px dashed #9b6ce0;border-radius:14px;padding:14px"><div style="font:800 20px var(--display);text-transform:uppercase;letter-spacing:.04em;color:#f5b400">Starts Wednesday, Dec 9</div><p style="margin:6px 0 10px">Nothing to do today. Read how it works so you're ready.</p><div style="font:800 17px var(--display);text-transform:uppercase">First up: ${g.name||""}</div><p style="margin:4px 0 0;color:var(--muted)">${g.rule||""}</p><p style="margin:10px 0 0">Every Showdown earns <b>Top Dog</b> points. Top 5 each session score 5-4-3-2-1.</p></div></div>`;
       s.classList.add("sdsec");
+    }else if(t==="Bullpen check-in"){
+      rfUI(s.querySelector(".blk"),dy);s.classList.add("sdsec");
     }else if(t==="The Showdown"){
       const blk=s.querySelector(".blk");sdPartner(blk,dy.d);
       s.classList.add("sdsec");
@@ -177,6 +202,54 @@ function pickUI(dy){
 const _render=render;
 render=function(){_render();decorate()};
 
+// ---------- Bullpen check-in (reflection) + command (Dec 28)
+const RFQ=isC?[{g:"Grade your receiving, 1–5"},{q:"Which pitch or pitcher was hardest to catch, and why?"},{q:"What did you do well tonight?"},{q:"What's one thing you'll work on next time?",nx:1}]
+ :[{g:"Grade your command, 1–5"},{q:"Where did you miss the most, and what caused it?"},{q:"On your misses, could you feel it before the ball left your hand? What did you feel?"},{q:"On your last pitches (your pick), how did you attack the spot, and how did it go?"},{q:"What's one thing you'll do differently next bullpen?",nx:1}];
+const rfK=d=>"rf|"+PLAYER+"|"+d;
+function rfGet(d){try{return JSON.parse(localStorage.getItem(rfK(d)))||null}catch(e){return null}}
+function rfSet(d,o){try{localStorage.setItem(rfK(d),JSON.stringify(o))}catch(e){}}
+const words=t=>(t||"").trim().split(/\s+/).filter(Boolean).length;
+function rfPost(d,o){const u=window.SDLOG||"";if(!u.startsWith("https"))return;
+  fetch(u,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({type:"reflect",player:PLAYER,date:d,role:isC?"Catcher":"Pitcher",grade:o.g,why:o.w||"",a:o.a||[]})}).catch(()=>{})}
+function rfResend(){D.weeks.flatMap(w=>w.days).filter(x=>x.d>=PENDAY&&x.d<=TODAYS()).slice(-21).forEach(x=>{const o=rfGet(x.d);if(o&&o.sent)rfPost(x.d,o)})}
+function TODAYS(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function prevGoal(d){const L=D.weeks.flatMap(w=>w.days).filter(x=>x.d<d&&x.d>=PENDAY&&PEN_N[x.d]).map(x=>x.d).sort();for(let i=L.length-1;i>=0;i--){const o=rfGet(L[i]);if(o&&o.sent){const q=RFQ.findIndex(z=>z.nx);const v=o.a&&o.a[q-1];if(v)return {d:L[i],v}}}return null}
+function lastGoal(dy){if(!PEN_N[dy.d]||!dy.group)return;const g=prevGoal(dy.d);if(!g)return;const box=document.getElementById("blocks");if(!box||box.querySelector(".lastgoal"))return;
+  const el=document.createElement("div");el.className="lastgoal";el.style.cssText="background:#3a2a10;border:2px solid #f5b400;border-radius:14px;padding:12px 14px;margin:0 0 12px";
+  el.innerHTML='<div style="font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#f5b400">Last bullpen you said you would</div><div style="font:700 17px system-ui;margin-top:4px">"'+esc(g.v)+'"</div><div style="font:500 13px system-ui;opacity:.8;margin-top:4px">Do it today.</div>';
+  box.prepend(el)}
+function cmdOf(P){const T=P.filter(p=>p.tg);if(!T.length)return null;let h=0;T.forEach(p=>{if(hitT(p))h++});return {n:T.length,h,pct:Math.round(100*h/T.length)}}
+function hitT(p){const inZ=p.x>=1&&p.x<=3&&p.y>=1&&p.y<=3;if(!inZ)return false;
+  return p.tg==="gl"?p.x===3:p.tg==="ar"?p.x===1:p.tg==="up"?p.y===1:p.tg==="dn"?p.y===3:p.tg==="pk"?(p.x===p.tx&&p.y===p.ty):false}
+let PENS=null;
+function penFetch(){const u=window.SDLOG||"";if(!u.startsWith("https")||isC)return;const slug=(location.pathname.split("/").filter(Boolean).pop()||"").split("-")[0];
+  fetch(u+"?mine="+encodeURIComponent(slug)).then(r=>r.json()).then(j=>{if(!j||!Array.isArray(j.pens))return;PENS=j.pens;D.pens=j.pens.map(x=>({d:x.date,p:x.p||[]}));
+    try{pensSec()}catch(e){}cmdPanel();render()}).catch(()=>{})}
+function cmdPanel(){const el=document.getElementById("pens");if(!el||!PENS)return;const L=PENS.filter(x=>x.p&&x.p.length).sort((a,b)=>a.date<b.date?-1:1);if(!L.length)return;
+  const rows=L.map(x=>({d:x.date,c:cmdOf(x.p)})).filter(x=>x.c);if(!rows.length)return;const last=rows[rows.length-1];
+  const box=document.createElement("div");box.className="cmdp";box.style.cssText="margin:0 0 12px";
+  box.innerHTML='<div style="display:flex;align-items:baseline;gap:10px"><div style="font:800 40px var(--display);color:#f5b400">'+last.c.pct+'%</div><div style="font:700 15px system-ui">Command<br><small style="opacity:.75">hit '+last.c.h+' of '+last.c.n+' targets</small></div></div>'+
+   (rows.length>1?'<div style="display:flex;gap:6px;align-items:flex-end;height:54px;margin-top:8px">'+rows.slice(-8).map(r=>'<div style="flex:1;text-align:center"><div style="height:'+Math.max(4,Math.round(r.c.pct*.4))+'px;background:#9b6ce0;border-radius:4px"></div><div style="font:600 10px system-ui;opacity:.7">'+r.d.slice(5).replace("-","/")+'</div></div>').join("")+'</div>':"");
+  const h2=el.querySelector("h2");if(h2)h2.after(box);else el.prepend(box)}
+function rfUI(blk,dy){if(!blk)return;let o=rfGet(dy.d)||{g:0,w:"",a:[]};
+  const pk=PEN_N[dy.d]?PEN_N[dy.d]-10:5;
+  const Q=RFQ.map(x=>x.q?x.q.replace("your last pitches (your pick)","your last "+pk+" (your pick)"):x.q);
+  const pen=PENS&&PENS.find(x=>x.date===dy.d),cm=pen&&cmdOf(pen.p);
+  if(o.sent){blk.innerHTML='<div style="background:#13261c;border:2px solid #3fb27f;border-radius:14px;padding:14px"><div style="font:800 18px var(--display);text-transform:uppercase">Check-in sent ✓</div><div style="display:flex;gap:16px;margin-top:8px"><div><div style="font:800 32px var(--display)">'+o.g+'<small>/5</small></div><div style="font:600 12px system-ui;opacity:.8">You</div></div>'+(isC?'':'<div><div style="font:800 32px var(--display);color:#f5b400">'+(cm?cm.pct+'%':'–')+'</div><div style="font:600 12px system-ui;opacity:.8">Coach chart · command</div></div>')+'</div>'+(!isC&&!cm?'<div style="font:500 13px system-ui;opacity:.75;margin-top:6px">Coach\'s chart shows here once he\'s done charting.</div>':'')+'<button type="button" data-rfedit style="margin-top:10px;background:none;border:1px solid #3fb27f;color:inherit;border-radius:10px;padding:8px 12px;font:600 14px system-ui">Edit my answers</button></div>';
+    blk.querySelector("[data-rfedit]").onclick=e=>{e.stopPropagation();o.sent=false;rfSet(dy.d,o);rfUI(blk,dy)};return}
+  const ta=(i,v,ph)=>'<textarea data-rfa="'+i+'" maxlength="200" rows="2" placeholder="'+ph+'" style="width:100%;box-sizing:border-box;margin-top:6px;border-radius:10px;border:1.5px solid #5a3a91;background:#1b1529;color:inherit;font:500 16px system-ui;padding:10px">'+esc(v||"")+'</textarea>';
+  let h='<div style="font:500 14px system-ui;opacity:.85;margin-bottom:10px">'+(isC?'Once tonight, for all the guys you caught.':'Right after your bullpen.')+' Think about it. At least 3 words each.</div>';
+  h+='<div style="font:800 16px system-ui;margin-bottom:6px">1. '+RFQ[0].g+'</div><div style="display:flex;gap:6px">'+[1,2,3,4,5].map(n=>'<button type="button" data-rfg="'+n+'" style="flex:1;min-height:48px;border-radius:12px;border:1.5px solid '+(o.g===n?'#f5b400;background:#3a2a10':'#5a3a91;background:#1b1529')+';color:inherit;font:800 20px system-ui">'+n+'</button>').join("")+'</div>'+ta("w",o.w,"Why that number?");
+  Q.forEach((q,i)=>{if(!i)return;h+='<div style="font:800 16px system-ui;margin:14px 0 0">'+(i+1)+'. '+esc(q)+'</div>'+ta(i-1,o.a[i-1],"")});
+  h+='<button type="button" data-rfsend style="width:100%;min-height:52px;margin-top:14px;border-radius:14px;border:0;background:#9b6ce0;color:#fff;font:800 18px var(--display);text-transform:uppercase">Send to Coach</button><div data-rfmsg style="font:600 13px system-ui;color:#f5b400;margin-top:6px;min-height:18px"></div>';
+  blk.innerHTML=h;
+  const save=()=>{blk.querySelectorAll("textarea").forEach(t=>{const k=t.dataset.rfa;if(k==="w")o.w=t.value;else o.a[+k]=t.value});rfSet(dy.d,o)};
+  blk.oninput=save;
+  blk.onclick=e=>{e.stopPropagation();const g=e.target.closest("[data-rfg]");if(g){save();o.g=+g.dataset.rfg;rfSet(dy.d,o);rfUI(blk,dy);return}
+    if(e.target.closest("[data-rfsend]")){save();const need=Q.length-1;let bad="";
+      if(!o.g)bad="Pick a number for question 1.";else if(words(o.w)<3)bad="Question 1: tell me why, at least 3 words.";else for(let i=0;i<need;i++)if(words(o.a[i])<3){bad="Question "+(i+2)+" needs at least 3 words.";break}
+      if(bad){blk.querySelector("[data-rfmsg]").textContent=bad;return}
+      o.sent=true;o.at=new Date().toISOString();rfSet(dy.d,o);rfPost(dy.d,o);rfUI(blk,dy)}}}
 // ---------- Top Dog badge (bottom of page)
 const td=document.createElement("section");td.className="panel topdog";td.id="topdog";
 (document.getElementById("guide")||document.querySelector(".wrap")).after(td);
@@ -188,6 +261,7 @@ function loadBoard(){
       <div class="tdl">${b.slice(0,5).map((x,i)=>`<div class="${x.player===PLAYER?"me":""}"><b>${i+1}</b><span>${x.player.split(" ").slice(-1)[0]}</span><span>${x.pts}</span></div>`).join("")}</div>`;
   });
 }
-Showdown.flush();loadBoard();
+Showdown.flush();td.hidden=true; // Top Dog paused + hidden (Dec 28)
+rfResend();penFetch();
 render();
 })();
