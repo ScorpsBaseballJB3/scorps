@@ -335,7 +335,7 @@ function renderChart(){const S=C.sess[selD],ks=penKids(),el=$("chart");
   if(!selK&&withPen.length)selK=withPen.find(k=>!((pens[k.s+"_"+selD]||{}).p||[]).length)?.s||withPen[0].s;
   const order=[...withPen,...ks.filter(k=>!S[k.s].pen)];
   let h=`<div class="picker" role="group" aria-label="Pick a player">${order.map(k=>{const n=((pens[k.s+"_"+selD]||{}).p||[]).length;return `<button type="button" data-k="${k.s}" aria-pressed="${selK===k.s}" class="${n?"has":""}">${isPenWed(selD)&&ordOf(k.s)>-1?"#"+((ordOf(k.s)%5===ordOf(k.s)&&ordOf(k.s)<5)?ordOf(k.s)+1:ordOf(k.s)-4)+" ":""}${esc(k.l)}<small>${isPenWed(selD)&&readyOf(k.s)?readyOf(k.s)+" · ":""}${S[k.s].pen?"pen "+S[k.s].pen:"no pen"}${n?" · "+n:""}${catOf(k.s)?" · Caught":""}</small></button>`}).join("")}</div>`;
-  if(!db)h+=`<div class="note">Charting saves to this page. Open it signed in to claude.ai to chart. Everything else on the page still works.</div>`;
+  if(!db)h+=`<div class="note">Charting needs your coach code. Close and reopen the page, then type it in.</div>`;
   if(!withPen.length)h+=`<div class="empty">No bullpens on the schedule this day. You can still pick a player and chart extra pitches.</div>`;
   if(!selK){el.innerHTML=h;wirePicker();return}
   const k=KID[selK],P=curP(),goal=S[selK].pen||0;
