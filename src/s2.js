@@ -116,9 +116,12 @@ transform();
 D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d!==PENDAY)return;(dy.blocks||[]).forEach(b=>b.items.forEach(i=>{if(/^Bullpen/.test(i.n))i.txt="5 warm-up + 15 pitches"}))});
 // ---------- Bullpen Wednesdays (Dec 28): location bullpens, no net throws, catchers catch their group, reflection, day-after recovery
 G.catchpen={name:"Catch bullpens",g:"Catching",how:"Start: full gear, set up behind the 9-box.\nMove: give a strong, still target for every pitch.\nFinish: stick it and hold it a second before you throw it back.",cues:"Quiet body, strong target.",mis:"Stabbing at the ball or drifting with it.",chk:"Stuck most pitches?",set:{k:"face",d:"50 ft",t:"Behind the 9-box at 50 ft.",w:"net"}};D.guide.catchpen=G.catchpen;
-G.pen={name:"Bullpen",g:"Bullpen",how:"Start: 5 warm-up pitches.\nMove: hit the target Coach calls: 3 glove side, 3 arm side, 2 up, 2 down, then your pick.\nFinish: compete on every pitch. Drill work is for fixing. This is for competing.",cues:"See the spot. Attack it.",mis:"Aiming the ball instead of throwing it.",chk:"Did you compete on every pitch?",set:{k:"face",d:"50 ft",t:"50 ft from the 9-box.",w:"net"}};D.guide.pen=D.guide.pen||G.pen;
+G.pen={name:"Bullpen",g:"Bullpen",how:"Start: 5 warm-up pitches.\nMove: 3 glove → 3 arm → 2 up → 2 down → then your pick.\nFinish: compete on every pitch. Drill work is for fixing. This is for competing.",cues:"See the spot. Attack it.",mis:"Aiming the ball instead of throwing it.",chk:"Did you compete on every pitch?",set:{k:"face",d:"50 ft",t:"50 ft from the 9-box.",w:"net"}};D.guide.pen=D.guide.pen||G.pen;
 const PEN_N={"2027-01-06":15,"2027-01-13":15,"2027-01-20":15,"2027-01-27":20,"2027-02-03":20,"2027-02-10":25,"2027-02-17":25,"2027-02-24":30,"2027-03-03":20};
-const WEDC=g=>/^5:30/.test(g||"")?"Sydney":"Campion"; // Sydney catches group 1, Campion group 2
+// Dec 28: fixed Wednesday bullpen order + ready-by times; who's caught (others into the 9-box)
+const PEN_ORD=[["Cote","6:00","Sydney"],["Knychalski","6:08","Sydney"],["Pirches","6:15"],["Paré","6:25"],["Carlisle","6:35"],["Kelley","7:35"],["Miller","7:45"],["Davis","7:55"],["Fredericks","8:05","Campion"],["Tesa","8:15","Campion"],["Doucet","8:25","Campion"]];
+const CATCH_FOR={Sydney:{who:"Cote · Knychalski",when:"About 6:00–6:15"},Campion:{who:"Fredericks · Tesa · Doucet",when:"About 8:05–8:35"}};
+const myOrd=()=>{const g=D.last==="Cote"||D.last==="Knychalski"||D.last==="Pirches"||D.last==="Paré"||D.last==="Carlisle"?PEN_ORD.slice(0,5):PEN_ORD.slice(5);const i=g.findIndex(x=>x[0]===D.last);return i<0?null:{n:i+1,t:g[i][1],c:g[i][2]||""}};
 function isoAdd(s,n){const d=new Date(s+"T12:00");d.setDate(d.getDate()+n);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 D.weeks.flatMap(w=>w.days).forEach(dy=>{
   if(dy.d<PENDAY)return;
@@ -127,8 +130,8 @@ D.weeks.flatMap(w=>w.days).forEach(dy=>{
     const n=PEN_N[dy.d],pick=n-10;
     B.forEach(b=>{b.items=b.items.filter(i=>!/^Net throws|^Long toss|^Pulldowns/.test(i.n))});B.splice(0,B.length,...B.filter(b=>b.items.length||b.sd||b.rf||!/^Throwing/.test(b.t)));
     if(!isC){B.forEach(b=>b.items.forEach(i=>{if(/^Bullpen/.test(i.n)){i.n="Bullpen";i.txt="5 warm-up + "+n+" pitches";i.k="pen";i.eff="Compete";i.big=true;
-      i.note="Location. 3 glove side · 3 arm side · 2 up · 2 down · then "+pick+" your pick"+(dy.d>="2027-02-01"?" (Coach gives you a count)":"")+". Fastball + changeup. "+WEDC(dy.group)+" catches you."}}))}
-    else{B.forEach(b=>b.items.forEach(i=>{if(i.n==="Throwdowns"){i.n="Catch bullpens";i.txt="Every pitcher in your group";i.note="Stick every pitch. Quiet body, strong target.";i.k="catchpen";i.eff="Locked in";delete i.r}}))}
+      i.note="Location: 3 glove → 3 arm → 2 up → 2 down → "+pick+" your pick"+(dy.d>="2027-02-01"?" (Coach gives you a count)":"")+". Fastball + changeup."}}))}
+    else{B.forEach(b=>b.items.forEach(i=>{if(i.n==="Throwdowns"){i.n="Catch bullpens";i.txt=(CATCH_FOR[D.last]||{who:"Your group"}).who;i.note="Stick every pitch. Quiet body, strong target.";i.k="catchpen";i.eff="Locked in";delete i.r}}))}
     const ri=B.findIndex(b=>/^Recovery/.test(b.t));const rb={t:"Bullpen check-in",rf:true,items:[]};
     if(ri>-1)B.splice(ri,0,rb);else B.push(rb);dy.blocks=B;
   }
@@ -214,10 +217,14 @@ function rfPost(d,o){const u=window.SDLOG||"";if(!u.startsWith("https"))return;
 function rfResend(){D.weeks.flatMap(w=>w.days).filter(x=>x.d>=PENDAY&&x.d<=TODAYS()).slice(-21).forEach(x=>{const o=rfGet(x.d);if(o&&o.sent)rfPost(x.d,o)})}
 function TODAYS(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
 function prevGoal(d){const L=D.weeks.flatMap(w=>w.days).filter(x=>x.d<d&&x.d>=PENDAY&&PEN_N[x.d]).map(x=>x.d).sort();for(let i=L.length-1;i>=0;i--){const o=rfGet(L[i]);if(o&&o.sent){const q=RFQ.findIndex(z=>z.nx);const v=o.a&&o.a[q-1];if(v)return {d:L[i],v}}}return null}
-function lastGoal(dy){if(!PEN_N[dy.d]||!dy.group)return;const g=prevGoal(dy.d);if(!g)return;const box=document.getElementById("blocks");if(!box||box.querySelector(".lastgoal"))return;
+function tonight(dy){const box=document.getElementById("blocks");if(!box||box.querySelector(".tonight"))return;let h="";
+  if(isC){const c=CATCH_FOR[D.last];if(!c)return;h='<div style="font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#c3a2f5">Tonight you catch</div><div style="font:800 22px system-ui;margin-top:4px">'+c.who+'</div><div style="font:600 15px system-ui;opacity:.9">'+c.when+'</div><div style="font:500 13px system-ui;opacity:.8;margin-top:8px">Get your own work done first.</div>'}
+  else{const o=myOrd();if(!o)return;h='<div style="font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#c3a2f5">Tonight\'s bullpen</div><div style="display:flex;align-items:baseline;gap:12px;margin-top:4px"><div style="font:800 46px var(--display);color:#f5b400;line-height:1">#'+o.n+'</div><div><div style="font:800 20px system-ui">Be ready by '+o.t+'</div><div style="font:600 15px system-ui;opacity:.9">'+(o.c?'🧤 '+o.c+' catches you':'🎯 9-box tonight')+'</div></div></div><div style="font:500 13px system-ui;opacity:.8;margin-top:8px">Get yourself warm and ready. If the mound opens early and you\'re ready, go.</div>'}
+  const el=document.createElement("div");el.className="tonight";el.style.cssText="background:#2a1d45;border:2px solid #9b6ce0;border-radius:16px;padding:14px 16px;margin:0 0 12px";el.innerHTML=h;box.prepend(el)}
+function lastGoal(dy){if(!PEN_N[dy.d]||!dy.group)return;tonight(dy);const g=prevGoal(dy.d);if(!g)return;const box=document.getElementById("blocks");if(!box||box.querySelector(".lastgoal"))return;
   const el=document.createElement("div");el.className="lastgoal";el.style.cssText="background:#3a2a10;border:2px solid #f5b400;border-radius:14px;padding:12px 14px;margin:0 0 12px";
   el.innerHTML='<div style="font:800 12px system-ui;letter-spacing:.08em;text-transform:uppercase;color:#f5b400">Last bullpen you said you would</div><div style="font:700 17px system-ui;margin-top:4px">"'+esc(g.v)+'"</div><div style="font:500 13px system-ui;opacity:.8;margin-top:4px">Do it today.</div>';
-  box.prepend(el)}
+  const t=box.querySelector(".tonight");if(t)t.after(el);else box.prepend(el)}
 function cmdOf(P){const T=P.filter(p=>p.tg);if(!T.length)return null;let h=0;T.forEach(p=>{if(hitT(p))h++});return {n:T.length,h,pct:Math.round(100*h/T.length)}}
 function hitT(p){const inZ=p.x>=1&&p.x<=3&&p.y>=1&&p.y<=3;if(!inZ)return false;
   return p.tg==="gl"?p.x===3:p.tg==="ar"?p.x===1:p.tg==="up"?p.y===1:p.tg==="dn"?p.y===3:p.tg==="pk"?(p.x===p.tx&&p.y===p.ty):false}
