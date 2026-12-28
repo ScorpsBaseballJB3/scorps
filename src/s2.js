@@ -3,7 +3,7 @@
 (function(){
 if(typeof D==="undefined"||!D.weeks)return;
 window.SDLOG=(typeof LOG!=="undefined")?LOG:"";
-const START="2026-12-05",PENDAY="2027-01-06";
+const START="2026-12-05",PENDAY="2026-12-30";
 const CATCH=new Set(["Campion","Sydney"]);
 const isC=CATCH.has(D.last);
 const PLAYER=D.first+" "+D.last;
@@ -112,12 +112,12 @@ function transform(){
   });
 }
 transform();
-// first bullpen (Jan 6) = 15 pitches for everyone
+// first bullpen (Dec 30) = 15 pitches for everyone
 D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d!==PENDAY)return;(dy.blocks||[]).forEach(b=>b.items.forEach(i=>{if(/^Bullpen/.test(i.n))i.txt="5 warm-up + 15 pitches"}))});
 // ---------- Bullpen Wednesdays (Dec 28): location bullpens, no net throws, catchers catch their group, reflection, day-after recovery
 G.catchpen={name:"Catch bullpens",g:"Catching",how:"Start: full gear, set up behind the 9-box.\nMove: give a strong, still target for every pitch.\nFinish: stick it and hold it a second before you throw it back.",cues:"Quiet body, strong target.",mis:"Stabbing at the ball or drifting with it.",chk:"Stuck most pitches?",set:{k:"face",d:"50 ft",t:"Behind the 9-box at 50 ft.",w:"net"}};D.guide.catchpen=G.catchpen;
 G.pen={name:"Bullpen",g:"Bullpen",how:"Start: 5 warm-up pitches.\nMove: 3 glove → 3 arm → 2 up → 2 down → then your pick.\nFinish: compete on every pitch. Drill work is for fixing. This is for competing.",cues:"See the spot. Attack it.",mis:"Aiming the ball instead of throwing it.",chk:"Did you compete on every pitch?",set:{k:"face",d:"50 ft",t:"50 ft from the 9-box.",w:"net"}};D.guide.pen=D.guide.pen||G.pen;
-const PEN_N={"2027-01-06":15,"2027-01-13":15,"2027-01-20":15,"2027-01-27":20,"2027-02-03":20,"2027-02-10":25,"2027-02-17":25,"2027-02-24":30,"2027-03-03":20};
+const PEN_N={"2026-12-30":15,"2027-01-06":15,"2027-01-13":20,"2027-01-20":20,"2027-01-27":20,"2027-02-03":25,"2027-02-10":25,"2027-02-17":30,"2027-02-24":30,"2027-03-03":20};
 // Dec 28: fixed Wednesday bullpen order + ready-by times; who's caught (others into the 9-box)
 const PEN_ORD=[["Cote","6:00","Sydney"],["Knychalski","6:08","Sydney"],["Pirches","6:15"],["Paré","6:25"],["Carlisle","6:35"],["Kelley","7:35"],["Miller","7:45"],["Davis","7:55"],["Fredericks","8:05","Campion"],["Tesa","8:15","Campion"],["Doucet","8:25","Campion"]];
 const CATCH_FOR={Sydney:{who:"Cote · Knychalski",when:"About 6:00–6:15"},Campion:{who:"Fredericks · Tesa · Doucet",when:"About 8:05–8:35"}};
