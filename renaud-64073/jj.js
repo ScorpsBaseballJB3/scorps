@@ -92,6 +92,8 @@ function dec(t){const p=String(t).split(" | "),a=/^(Good|Tired|Sore|Pain)(?: \((
 const NUM={Good:[10,1,1],Tired:[7,1,2],Sore:[5,1,3],Pain:[2,4,4]};
 /* date is saved as JJ27-01-03 so his rows never mix into the Scorps Throwing session list */
 const row=(d,o)=>({player:WHO,date:"JJ"+d.slice(2),when:"before",a:NUM[o.v][0],p:NUM[o.v][1],s:NUM[o.v][2],where:enc(o)});
+/* his note is its own "After" row for the day */
+const note=(d,v,t)=>({player:WHO,date:"JJ"+d.slice(2),when:"after",a:NUM[v][0],p:NUM[v][1],s:NUM[v][2],where:"Note: "+t});
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-return {START,WHO,LOG,EQ,DN,DL,M,types,day,mins,replay,look,rule,cl,hold,b2b,AMT,enc,dec,row,pd,iso,add,sun,wk,fmt,esc}})();
+return {START,WHO,LOG,EQ,DN,DL,M,types,day,mins,replay,look,rule,cl,hold,b2b,AMT,enc,dec,row,note,pd,iso,add,sun,wk,fmt,esc}})();
 if(typeof module!=="undefined")module.exports=JJ;

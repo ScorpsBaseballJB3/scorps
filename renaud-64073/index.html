@@ -45,15 +45,20 @@ p{margin:0}.mut{color:var(--muted);font-size:15px}
 .ht{display:none;flex-direction:column;gap:12px;padding-top:14px}.open .ht{display:flex}.ht b{color:var(--scorp-hi)}
 .ht ol{margin:4px 0 0;padding-left:24px}.ht li{margin:4px 0}.cue{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}.cue li{border-left:3px solid var(--scorp);padding:1px 0 1px 10px;font:700 19px/1.2 var(--display);color:var(--scorp-hi)}.done .cue{opacity:.5}
 .stop{border:2px solid var(--pain);background:#2a1016}.stop h2{color:#ff8f92}
+.myn{white-space:pre-wrap;overflow-wrap:anywhere}
+dialog{width:min(92vw,520px);margin:max(24px,env(safe-area-inset-top,0px)) auto auto;border:1px solid #5a3a91;border-radius:18px;background:var(--panel);color:var(--fg);padding:18px}dialog::backdrop{background:rgba(0,0,0,.7)}
+dialog form{display:flex;flex-direction:column;gap:12px}textarea{width:100%;min-height:130px;border-radius:14px;border:1px solid #5d5380;background:var(--panel2);color:var(--fg);font:500 17px/1.4 var(--body);padding:12px;resize:none}textarea:focus-visible{outline:3px solid var(--scorp-hi)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 </style></head><body><div class="wrap"><header><img src="../src/logo.png" alt="Scorpions logo"><div><div class="brand">Arm Care</div><h1>JJ Renaud</h1></div></header><main id="app" class="wrap" style="width:100%"></main></div>
+<dialog id="nd" aria-labelledby="nh"><form id="nf"><h2 id="nh">Note to Coach</h2><p class="mut">Anything you want Coach Brooks to know. If your arm hurts, tap Pain on your arm check too.</p><textarea id="nt" maxlength="250" aria-labelledby="nh"></textarea><p class="mut" id="nc"></p><div class="two"><button type="button" class="btn" id="nx">Cancel</button><button class="btn pri">Send</button></div></form></dialog>
 <noscript>Turn on JavaScript to see your arm care.</noscript>
-<script src="jj.js?v=4"></script>
+<script src="jj.js?v=5"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),E=JJ.esc,app=$("app"),K="jj-armcare",PH="+14015332058";
 const FE={Good:["var(--good)","Normal, ready to go"],Tired:["var(--tired)","Heavy or worn down"],Sore:["var(--sore)","Achy, but no pain"],Pain:["var(--pain)","It hurts"]};
 let db={};try{db=JSON.parse(localStorage.getItem(K)||"{}")||{}}catch(e){db={}}
-db.checks=db.checks||{};db.done=db.done||{};db.ctl=db.ctl||{s:{},c:[]};
+db.checks=db.checks||{};db.done=db.done||{};db.notes=db.notes||{};db.ctl=db.ctl||{s:{},c:[]};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
 /* The home-screen app starts with empty storage on iPhone, so his setup also rides in the link. */
 if(!db.setup){const q=new URLSearchParams(location.search),d=(q.get("d")||"").split("").map(Number).filter((x,i,a)=>x>=0&&x<7&&a.indexOf(x)===i);
@@ -69,7 +74,8 @@ const keys=p=>p.blocks.flatMap((b,i)=>b.items.map(x=>i+x.id));
 function queue(d){const c=db.checks[d];if(!c)return;c.u=1;save();clearTimeout(timer);timer=setTimeout(flush,2500)}
 function body(d){const c=db.checks[d],ks=keys(JJ.day(d,c.setup||db.setup,c.step,c.v)),ok=db.done[d]||[],dn=ks.filter(k=>ok.includes(k)).length;return JSON.stringify(JJ.row(d,{v:c.v,w:c.w,n:c.n,step:c.step,setup:c.setup||db.setup,done:c.v==="Pain"?0:dn,tot:c.v==="Pain"?0:ks.length,left:c.v==="Pain"?[]:ks.filter(k=>!ok.includes(k))}))}
 let busy=false;
-async function flush(){clearTimeout(timer);if(busy)return;busy=true;try{for(const d of Object.keys(db.checks).filter(k=>db.checks[k].u).sort()){const b=body(d);await fetch(JJ.LOG,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:b});if(body(d)===b){delete db.checks[d].u;save()}}}catch(e){}busy=false}
+async function flush(){clearTimeout(timer);if(busy)return;busy=true;try{for(const d of Object.keys(db.checks).filter(k=>db.checks[k].u).sort()){const b=body(d);await fetch(JJ.LOG,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:b});if(body(d)===b){delete db.checks[d].u;save()}}
+  for(const d of Object.keys(db.notes).filter(k=>db.notes[k].u).sort()){const n=db.notes[d],t=n.t;await fetch(JJ.LOG,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify(JJ.note(d,(db.checks[d]||{v:"Good"}).v,t))});if(n.t===t){delete n.u;save();noteStat()}}}catch(e){}busy=false}
 async function pull(){try{const r=await fetch(JJ.LOG+"?mine=jjrenaud"),j=await r.json(),c=(j.pens||[]).find(x=>x.date==="ctl");const n=c&&c.p&&!Array.isArray(c.p)?{s:c.p.s||{},c:c.p.c||[]}:{s:{},c:[]};if(JSON.stringify(n)!==JSON.stringify(db.ctl)){db.ctl=n;save();if(view==="day")render()}return true}catch(e){return false}}
 /* ---- screens ---- */
 function setupHTML(){const d=draft,first=!db.setup;
@@ -101,7 +107,9 @@ function card(x,i,dn,tk){const m=JJ.M[x.id],k=i+x.id,o=openHow[k],s=[x.gear,x.si
   <ul class="cue" aria-label="Cues">${m.cues.map(t=>`<li>${E(t)}</li>`).join("")}</ul>
   <button class="how" data-a="how" aria-expanded="${!!o}">${o?"Close":"How to"}</button>
   <div class="ht"><p><b>Set up:</b> ${E(m.set)}</p><div><b>Do it:</b><ol>${m.do.map(t=>`<li>${E(t)}</li>`).join("")}</ol></div><p><b>Feel it:</b> ${E(m.feel)}</p><p><b>Don't:</b> ${E(m.dont)}</p><p><b>Why it matters:</b> ${E(m.why)}</p></div></div>`}
-const foot=()=>`<button class="btn" data-a="setup">My Setup</button>`;
+function noteStat(){const e=$("ns"),n=db.notes[today];if(e&&n)e.textContent=n.u?"Saved on your phone. It sends when you have signal.":"Sent to Coach."}
+const noteHTML=()=>{if(sel!==today||today<JJ.START||!feelOf(today)||painAsk)return "";const n=db.notes[today];return n&&n.t?`<section class="panel"><h2>Your note to Coach</h2><p class="myn">${E(n.t)}</p><p class="mut" id="ns" role="status">${n.u?"Sending…":"Sent to Coach."}</p><button class="btn" data-a="note">Edit note</button></section>`:'<button class="btn pri" data-a="note">Note to Coach</button>'};
+const foot=()=>noteHTML()+`<button class="btn" data-a="setup">My Setup</button>`;
 function render(){app.innerHTML=view==="setup"?setupHTML():dayHTML()}
 function log(v,w){const o=db.checks[today]||{},n=v==="Pain"?(o.n||0)+1:o.n;db.checks[today]=Object.assign({},o,{v,w:w||"",n,step:cur().step,setup:db.setup});picking=painAsk=false;save();queue(today);if(v==="Pain")flush();render()}
 document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(!b||b.disabled)return;const a=b.dataset.a,v=b.dataset.v;
@@ -112,6 +120,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
   else if(a==="savesetup"){db.setup={e:draft.e,d:draft.d.slice()};view="day";sel=null;const c=db.checks[today];if(c&&c.v!=="Pain"){c.setup=db.setup;queue(today)}save();link();render();scrollTo(0,0)}
   else if(a==="setup"){draft={e:db.setup.e,d:db.setup.d.slice(),none:!db.setup.e};view="setup";render();scrollTo(0,0)}
   else if(a==="cancel"){view="day";render();scrollTo(0,0)}
+  else if(a==="note"){$("nt").value=(db.notes[today]||{}).t||"";count();$("nd").showModal();$("nt").focus()}
   else if(a==="tip"){db.tip=1;save();render()}
   else if(a==="day"){sel=v;openHow={};render()}
   else if(a==="feel"){if(v==="Pain"){painAsk=true;render()}else log(v)}
@@ -124,6 +133,9 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
   else if(a==="tick"){const c=b.closest(".card"),k=c.dataset.k,l=db.done[today]=db.done[today]||[],i=l.indexOf(k);if(i>=0)l.splice(i,1);else l.push(k);c.classList.toggle("done",i<0);b.setAttribute("aria-pressed",i<0);
     const ks=keys(plan(today)),n=l.filter(x=>ks.includes(x)).length;$("fill").style.width=n/ks.length*100+"%";$("cnt").textContent=cnt(n,ks.length);queue(today)}
 });
+const count=()=>{$("nc").textContent=$("nt").value.length+" of 250"};
+$("nt").addEventListener("input",count);$("nx").addEventListener("click",()=>$("nd").close());
+$("nf").addEventListener("submit",e=>{e.preventDefault();const t=$("nt").value.trim(),o=(db.notes[today]||{}).t||"";$("nd").close();if(t!==o){db.notes[today]={t,u:1};save();render();flush().then(noteStat)}});
 document.addEventListener("visibilitychange",()=>{if(document.hidden){flush();return}if(now()!==today){today=now();sel=null;picking=painAsk=false;if(view==="day")render()}pull();flush()});
 addEventListener("pagehide",flush);addEventListener("online",flush);
 if(view==="setup")draft={e:"",d:[]};else link();

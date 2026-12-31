@@ -28,20 +28,21 @@ input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line)
 .big{font:800 40px/1 var(--display);text-transform:uppercase;color:var(--c,var(--fg))}.stop{border:2px solid var(--pain);background:#2a1016}
 .wk{display:flex;flex-direction:column}.r{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}.r:first-child{border-top:0}.r b{color:var(--c)}.r small{display:block;color:var(--muted);font-size:14px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--scorp-hi)}.warn{color:var(--tired);font-weight:600}
+.nt{white-space:pre-wrap;overflow-wrap:anywhere;border-left:3px solid var(--scorp);padding-left:12px}
 </style></head><body><div class="wrap"><header><img src="../src/logo.png" alt="Scorpions logo"><div><div class="brand">Coach view</div><h1>JJ Renaud</h1></div></header><main id="app" class="wrap" style="width:100%"></main></div>
-<script src="../renaud-64073/jj.js?v=4"></script>
+<script src="../renaud-64073/jj.js?v=5"></script>
 <script>
 (()=>{
 const app=document.getElementById("app"),E=JJ.esc,C={Good:"var(--good)",Tired:"var(--tired)",Sore:"var(--sore)",Pain:"var(--pain)"},DOC="pens/jjrenaud_ctl";
 let key="";try{key=localStorage.getItem("coachkey")||""}catch(e){}
-let checks={},ctl={s:{},c:[]},msg="",state="load",saving=false,arm=false,at="";
+let notes={},checks={},ctl={s:{},c:[]},msg="",state="load",saving=false,arm=false,at="";
 const get=q=>fetch(JJ.LOG+"?"+q+"&key="+encodeURIComponent(key)).then(r=>r.json());
 const norm=j=>{const p=j&&j.exists&&j.data&&j.data.p||{};return {s:p.s||{},c:p.c||[]}};
 async function load(){if(!key){state="key";return render()}
   try{const [a,d]=await Promise.all([get("arm=1"),get("doc="+encodeURIComponent(DOC))]);
     if(a.denied||d.denied){key="";try{localStorage.removeItem("coachkey")}catch(e){}state="key";msg="That key didn't match. It's in the Settings tab of your Scorps Arm Checks sheet.";return render()}
     try{localStorage.setItem("coachkey",key)}catch(e){}
-    checks={};(a.arm||[]).filter(r=>r.player===JJ.WHO&&/^JJ\d\d-\d\d-\d\d$/.test(r.date)).forEach(r=>{const o=JJ.dec(r.where);if(o)checks["20"+r.date.slice(2)]=o});
+    checks={};notes={};(a.arm||[]).filter(r=>r.player===JJ.WHO&&/^JJ\d\d-\d\d-\d\d$/.test(r.date)).forEach(r=>{const w=String(r.where||"");if(w.startsWith("Note: ")||w==="Note:"){const t=w.slice(6).trim();if(t)notes["20"+r.date.slice(2)]=t;return}const o=JJ.dec(r.where);if(o)checks["20"+r.date.slice(2)]=o});
     ctl=norm(d);state="ok";msg="";at=new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}
   catch(e){if(state!=="ok")state="err";else msg="Couldn't refresh. Check your connection."}
   render()}
@@ -62,6 +63,8 @@ function render(){
   const base={w:JJ.sun(ds[0]),s:checks[ds[0]].step},W=JJ.replay(checks,ctl,t,base),c=W[W.length-1],H=JJ.hold(checks,ctl),T=checks[t];
   if(H)h+=`<section class="panel stop"><h2>JJ tapped Pain</h2><p>${JJ.fmt(H.d)}${H.where?", "+E(H.where.toLowerCase()):""}. Arm care and throwing are off on his page until you clear him.</p><button class="btn pri" data-a="clear" data-v="${H.key}" ${saving?"disabled":""}>${arm?"Tap again to clear him":"Clear JJ"}</button></section>`;
   h+=`<section class="panel"><h2>Today</h2><div class="big" style="--c:${T?C[T.v]:"var(--muted)"}">${T?T.v:"No check yet"}</div><p>${T?(T.v==="Pain"?"":T.done+" of "+T.tot+" drills done"):"Last check: "+JJ.fmt(last)+", "+L.v}</p>${T&&T.v==="Sore"&&T.setup.d.includes(JJ.pd(t).getDay())?'<p class="warn">He\'s sore on a hard throwing day.</p>':""}</section>`;
+  const ns=Object.keys(notes).sort().reverse().slice(0,10),nh=d=>`<div><p class="mut">${JJ.DN[JJ.pd(d).getDay()]} ${JJ.fmt(d)}</p><p class="nt">${E(notes[d])}</p></div>`;
+  if(ns.length)h+=`<section class="panel"><h2>Notes from JJ</h2>${ns.slice(0,2).map(nh).join("")}${ns.length>2?`<details><summary>Older notes</summary>${ns.slice(2).map(nh).join("")}</details>`:""}</section>`;
   const mv=c.step>c.prev?"Moved up":c.step<c.prev?"Dropped back":"Stayed the same",first=W.length===1;
   h+=`<section class="panel"><h2>This week</h2>${first?`<p><b>First week.</b> ${JJ.AMT[c.step]}.</p>`:`<p><b>${c.undone?"You undid the change.":mv+"."}</b> ${E(c.why)} last week.</p><p>Now: ${JJ.AMT[c.step].toLowerCase()}.${c.step!==c.prev?" Last week: "+JJ.AMT[c.prev].toLowerCase()+".":""}</p>${c.undone?`<button class="btn" data-a="redo" data-v="${c.w}" ${saving?"disabled":""}>Put the change back</button>`:c.step!==c.prev?`<button class="btn" data-a="undo" data-v="${c.w}" data-s="${c.prev}" ${saving?"disabled":""}>Undo this change</button>`:""}`}</section>`;
   const k=JJ.look(checks,c.w),r=JJ.rule(k),nx=JJ.cl(c.step+r[0]);
