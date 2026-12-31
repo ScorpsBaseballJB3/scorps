@@ -43,7 +43,7 @@ p{margin:0}.mut{color:var(--muted);font-size:15px}
 .done .tick{background:var(--scorp);border-color:var(--scorp);color:#160b28}.done .nm,.done .rp,.done .gr{opacity:.5}
 .how{margin-top:10px;min-height:44px;width:100%;border-radius:12px;border:1px solid #5a3a91;background:transparent;color:var(--scorp-hi);font-size:16px}
 .ht{display:none;flex-direction:column;gap:12px;padding-top:14px}.open .ht{display:flex}.ht b{color:var(--scorp-hi)}
-.ht ol{margin:4px 0 0;padding-left:24px}.ht li{margin:4px 0}.cue{display:flex;flex-direction:column;gap:6px;margin-top:4px}.cue span{background:var(--panel2);border-radius:10px;padding:8px 12px;font:700 20px/1.15 var(--display)}
+.ht ol{margin:4px 0 0;padding-left:24px}.ht li{margin:4px 0}.cue{list-style:none;margin:10px 0 0;padding:0;display:flex;flex-direction:column;gap:3px}.cue li{border-left:3px solid var(--scorp);padding:1px 0 1px 10px;font:700 19px/1.2 var(--display);color:var(--scorp-hi)}.done .cue{opacity:.5}
 .stop{border:2px solid var(--pain);background:#2a1016}.stop h2{color:#ff8f92}
 </style></head><body><div class="wrap"><header><img src="../src/logo.png" alt="Scorpions logo"><div><div class="brand">Arm Care</div><h1>JJ Renaud</h1></div></header><main id="app" class="wrap" style="width:100%"></main></div>
 <noscript>Turn on JavaScript to see your arm care.</noscript>
@@ -98,8 +98,9 @@ function dayHTML(){const W=cur(),pre=today<JJ.START,ws=pre?JJ.START:JJ.sun(today
 const cnt=(a,b)=>a===b?"All done. Nice work, see you tomorrow.":a+" of "+b+" done";
 function card(x,i,dn,tk){const m=JJ.M[x.id],k=i+x.id,o=openHow[k],s=[x.gear,x.side,x.easy&&!m.s?"easy effort":""].filter(Boolean).join(" · ");
   return `<div class="card ${dn?"done":""} ${o?"open":""}" data-k="${k}"><div class="top"><div><div class="nm">${E(m.n)}</div><div class="rp">${x.sets>1?x.sets+" × ":""}${E(x.reps)}</div>${s?`<div class="gr">${E(s)}</div>`:""}</div>${tk?`<button class="tick" data-a="tick" aria-pressed="${dn}" aria-label="Done: ${E(m.n)}">✓</button>`:""}</div>
+  <ul class="cue" aria-label="Cues">${m.cues.map(t=>`<li>${E(t)}</li>`).join("")}</ul>
   <button class="how" data-a="how" aria-expanded="${!!o}">${o?"Close":"How to"}</button>
-  <div class="ht"><p><b>Set up:</b> ${E(m.set)}</p><div><b>Do it:</b><ol>${m.do.map(t=>`<li>${E(t)}</li>`).join("")}</ol></div><div><b>Cues:</b><div class="cue">${m.cues.map(t=>`<span>${E(t)}</span>`).join("")}</div></div><p><b>Feel it:</b> ${E(m.feel)}</p><p><b>Don't:</b> ${E(m.dont)}</p><p><b>Why it matters:</b> ${E(m.why)}</p></div></div>`}
+  <div class="ht"><p><b>Set up:</b> ${E(m.set)}</p><div><b>Do it:</b><ol>${m.do.map(t=>`<li>${E(t)}</li>`).join("")}</ol></div><p><b>Feel it:</b> ${E(m.feel)}</p><p><b>Don't:</b> ${E(m.dont)}</p><p><b>Why it matters:</b> ${E(m.why)}</p></div></div>`}
 const foot=()=>`<button class="btn" data-a="setup">My Setup</button>`;
 function render(){app.innerHTML=view==="setup"?setupHTML():dayHTML()}
 function log(v,w){const o=db.checks[today]||{},n=v==="Pain"?(o.n||0)+1:o.n;db.checks[today]=Object.assign({},o,{v,w:w||"",n,step:cur().step,setup:db.setup});picking=painAsk=false;save();queue(today);if(v==="Pain")flush();render()}
