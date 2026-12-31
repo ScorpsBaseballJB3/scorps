@@ -29,7 +29,7 @@ input{width:100%;min-height:52px;border-radius:14px;border:1px solid var(--line)
 .wk{display:flex;flex-direction:column}.r{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:10px;padding:10px 0;border-top:1px solid var(--line);align-items:baseline}.r:first-child{border-top:0}.r b{color:var(--c)}.r small{display:block;color:var(--muted);font-size:14px}
 details summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;color:var(--scorp-hi)}.warn{color:var(--tired);font-weight:600}
 </style></head><body><div class="wrap"><header><img src="../src/logo.png" alt="Scorpions logo"><div><div class="brand">Coach view</div><h1>JJ Renaud</h1></div></header><main id="app" class="wrap" style="width:100%"></main></div>
-<script src="../renaud-64073/jj.js?v=1"></script>
+<script src="../renaud-64073/jj.js?v=2"></script>
 <script>
 (()=>{
 const app=document.getElementById("app"),E=JJ.esc,C={Good:"var(--good)",Tired:"var(--tired)",Sore:"var(--sore)",Pain:"var(--pain)"},DOC="pens/jjrenaud_ctl";
@@ -68,7 +68,7 @@ function render(){
   const list=[];for(let i=0;i<14;i++){const d=JJ.add(t,-i);if(d<base.w||d<JJ.START)break;const x=checks[d];list.push(`<div class="r" style="--c:${x?C[x.v]:"var(--muted)"}"><span>${JJ.DN[JJ.pd(d).getDay()]} ${JJ.fmt(d)}</span><span><b>${x?x.v+(x.w?", "+E(x.w.toLowerCase()):""):"No check"}</b>${x&&x.setup.d.includes(JJ.pd(d).getDay())?"<small>Hard throwing day</small>":""}</span><span class="mut">${x&&x.v!=="Pain"?x.done+"/"+x.tot:""}</span></div>`)}
   h+=`<section class="panel"><h2>Last 2 weeks</h2><div class="wk">${list.join("")}</div></section>`;
   const S=L.setup,bb=JJ.b2b(S.d),sg=o=>o.setup.e+o.setup.d.join("");let chg="";for(let i=ds.length-1;i>0;i--)if(sg(checks[ds[i]])!==sg(checks[ds[i-1]])){const o=checks[ds[i-1]].setup;chg=`<p class="warn">Changed ${JJ.fmt(ds[i])}. Before: ${days(o.d)}; ${gear(o.e)}.</p>`;break}
-  h+=`<section class="panel"><h2>His setup</h2><p><b>Throws hard:</b> ${days(S.d)}</p><p><b>Has:</b> ${gear(S.e)}</p>${bb.length?`<p class="warn">Back-to-back hard days: ${bb.join("; ")}.</p>`:""}${chg}<details><summary>See this week's moves</summary><div class="wk">${JJ.DN.map((n,i)=>{const p=JJ.day(JJ.add(c.w,i),S,c.step,"Good");return `<div class="r"><span>${n}</span><span>${p.blocks.flatMap(b=>b.items).filter(x=>!JJ.M[x.id].s).map(x=>E(JJ.M[x.id].n)+" "+(x.sets>1?x.sets+"×":"")+E(x.reps)).join("<br>")}</span><span class="mut">${JJ.mins(p)} min</span></div>`}).join("")}</div></details></section>`;
+  h+=`<section class="panel"><h2>His setup</h2><p><b>Throws hard:</b> ${days(S.d)}</p><p><b>Has:</b> ${gear(S.e)}</p>${S.d.length>3?`<p class="warn">That's ${S.d.length} hard days a week.</p>`:""}${bb.length?`<p class="warn">Back-to-back hard days: ${bb.join("; ")}.</p>`:""}${chg}<details><summary>See this week's moves</summary><div class="wk">${JJ.DN.map((n,i)=>{const p=JJ.day(JJ.add(c.w,i),S,c.step,"Good");return `<div class="r"><span>${n}</span><span>${p.blocks.flatMap(b=>b.items).filter(x=>!JJ.M[x.id].s).map(x=>E(JJ.M[x.id].n)+" "+(x.sets>1?x.sets+"×":"")+E(x.reps)).join("<br>")}</span><span class="mut">${JJ.mins(p)} min</span></div>`}).join("")}</div></details></section>`;
   h+=`<button class="btn" data-a="ref">Refresh</button><a class="btn" href="../renaud-64073/">Open his page</a><p class="mut" style="text-align:center">Updated ${at}</p>`;
   app.innerHTML=h}
 document.addEventListener("submit",e=>{e.preventDefault();key=document.getElementById("k").value.trim().toUpperCase();if(key){msg="";state="load";render();load()}});

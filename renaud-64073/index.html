@@ -47,7 +47,7 @@ p{margin:0}.mut{color:var(--muted);font-size:15px}
 .stop{border:2px solid var(--pain);background:#2a1016}.stop h2{color:#ff8f92}
 </style></head><body><div class="wrap"><header><img src="../src/logo.png" alt="Scorpions logo"><div><div class="brand">Arm Care</div><h1>JJ Renaud</h1></div></header><main id="app" class="wrap" style="width:100%"></main></div>
 <noscript>Turn on JavaScript to see your arm care.</noscript>
-<script src="jj.js?v=1"></script>
+<script src="jj.js?v=2"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),E=JJ.esc,app=$("app"),K="jj-armcare",PH="+14015332058";
@@ -57,7 +57,7 @@ db.checks=db.checks||{};db.done=db.done||{};db.ctl=db.ctl||{s:{},c:[]};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(db))}catch(e){}};
 /* The home-screen app starts with empty storage on iPhone, so his setup also rides in the link. */
 if(!db.setup){const q=new URLSearchParams(location.search),d=(q.get("d")||"").split("").map(Number).filter((x,i,a)=>x>=0&&x<7&&a.indexOf(x)===i);
-  if(d.length===3&&q.has("e")){db.setup={e:[..."bpdw"].filter(k=>q.get("e").includes(k)).join(""),d:d.sort()};const s=q.get("s");if(s!==null&&/^\d{4}-\d\d-\d\d$/.test(q.get("w")||""))db.base={w:q.get("w"),s:JJ.cl(+s)};save()}}
+  if(d.length&&q.has("e")){db.setup={e:[..."bpdw"].filter(k=>q.get("e").includes(k)).join(""),d:d.sort()};const s=q.get("s");if(s!==null&&/^\d{4}-\d\d-\d\d$/.test(q.get("w")||""))db.base={w:q.get("w"),s:JJ.cl(+s)};save()}}
 let view=db.setup?"day":"setup",draft=null,sel=null,picking=false,painAsk=false,openHow={},timer=0;
 const now=()=>JJ.iso(new Date());let today=now();
 const weeks=()=>JJ.replay(db.checks,db.ctl,today<JJ.START?JJ.START:today,db.base),cur=()=>weeks().pop();
@@ -74,8 +74,8 @@ async function pull(){try{const r=await fetch(JJ.LOG+"?mine=jjrenaud"),j=await r
 /* ---- screens ---- */
 function setupHTML(){const d=draft,first=!db.setup;
   return `<section class="panel"><h2>What do you have?</h2><p class="mut">Tap everything you can use for arm care.</p><div class="opts">${Object.entries(JJ.EQ).map(([k,n])=>`<button class="opt ${d.e.includes(k)?"on":""}" aria-pressed="${d.e.includes(k)}" data-a="eq" data-v="${k}">${n}</button>`).join("")}<button class="opt wide ${d.none?"on":""}" aria-pressed="${!!d.none}" data-a="none">None of these right now</button></div></section>
-  <section class="panel"><h2>Which 3 days do you throw hard?</h2><p class="mut">Pick 3. ${d.d.length} of 3 picked.</p><div class="dpick">${JJ.DN.map((n,i)=>`<button class="opt ${d.d.includes(i)?"on":""}" aria-pressed="${d.d.includes(i)}" data-a="hd" data-v="${i}">${n}</button>`).join("")}</div></section>
-  <button class="btn pri" data-a="savesetup" ${d.d.length===3&&(d.e||d.none)?"":"disabled"}>${first?"Show my week":"Save changes"}</button>${first?"":'<button class="btn" data-a="cancel">Cancel</button>'}`}
+  <section class="panel"><h2>Which days do you throw hard?</h2><p class="mut">Tap every day that's high intent. ${d.d.length?d.d.length+(d.d.length>1?" days":" day")+" picked.":""}</p><div class="dpick">${JJ.DN.map((n,i)=>`<button class="opt ${d.d.includes(i)?"on":""}" aria-pressed="${d.d.includes(i)}" data-a="hd" data-v="${i}">${n}</button>`).join("")}</div></section>
+  <button class="btn pri" data-a="savesetup" ${d.d.length&&(d.e||d.none)?"":"disabled"}>${first?"Show my week":"Save changes"}</button>${first?"":'<button class="btn" data-a="cancel">Cancel</button>'}`}
 const TY={hard:"Hard",light:"Lighter",full:"Full"};
 function dayHTML(){const W=cur(),pre=today<JJ.START,ws=pre?JJ.START:JJ.sun(today);if(!sel||JJ.sun(sel)!==ws)sel=pre?JJ.START:today;
   const T=JJ.types(db.setup.d),H=JJ.hold(db.checks,db.ctl),isT=sel===today&&!pre,f=feelOf(sel);let h="";
@@ -99,7 +99,7 @@ const cnt=(a,b)=>a===b?"All done. Nice work, see you tomorrow.":a+" of "+b+" don
 function card(x,i,dn,tk){const m=JJ.M[x.id],k=i+x.id,o=openHow[k],s=[x.gear,x.side,x.easy&&!m.s?"easy effort":""].filter(Boolean).join(" · ");
   return `<div class="card ${dn?"done":""} ${o?"open":""}" data-k="${k}"><div class="top"><div><div class="nm">${E(m.n)}</div><div class="rp">${x.sets>1?x.sets+" × ":""}${E(x.reps)}</div>${s?`<div class="gr">${E(s)}</div>`:""}</div>${tk?`<button class="tick" data-a="tick" aria-pressed="${dn}" aria-label="Done: ${E(m.n)}">✓</button>`:""}</div>
   <button class="how" data-a="how" aria-expanded="${!!o}">${o?"Close":"How to"}</button>
-  <div class="ht"><p><b>Set up:</b> ${E(m.set)}</p><div><b>Do it:</b><ol>${m.do.map(t=>`<li>${E(t)}</li>`).join("")}</ol></div><div><b>Cues:</b><div class="cue">${m.cues.map(t=>`<span>${E(t)}</span>`).join("")}</div></div><p><b>Feel it:</b> ${E(m.feel)}</p><p><b>Don't:</b> ${E(m.dont)}</p></div></div>`}
+  <div class="ht"><p><b>Set up:</b> ${E(m.set)}</p><div><b>Do it:</b><ol>${m.do.map(t=>`<li>${E(t)}</li>`).join("")}</ol></div><div><b>Cues:</b><div class="cue">${m.cues.map(t=>`<span>${E(t)}</span>`).join("")}</div></div><p><b>Feel it:</b> ${E(m.feel)}</p><p><b>Don't:</b> ${E(m.dont)}</p><p><b>Why it matters:</b> ${E(m.why)}</p></div></div>`}
 const foot=()=>`<button class="btn" data-a="setup">My Setup</button>`;
 function render(){app.innerHTML=view==="setup"?setupHTML():dayHTML()}
 function log(v,w){const o=db.checks[today]||{},n=v==="Pain"?(o.n||0)+1:o.n;db.checks[today]=Object.assign({},o,{v,w:w||"",n,step:cur().step,setup:db.setup});picking=painAsk=false;save();queue(today);if(v==="Pain")flush();render()}
@@ -107,7 +107,7 @@ document.addEventListener("click",ev=>{const b=ev.target.closest("[data-a]");if(
   if(now()!==today&&a!=="setup"){today=now();sel=null;picking=painAsk=false;render();return}
   if(a==="eq"){draft.e=draft.e.includes(v)?draft.e.replace(v,""):[..."bpdw"].filter(k=>k===v||draft.e.includes(k)).join("");draft.none=false;render()}
   else if(a==="none"){draft.e="";draft.none=!draft.none;render()}
-  else if(a==="hd"){const n=+v,i=draft.d.indexOf(n);if(i>=0)draft.d.splice(i,1);else if(draft.d.length<3)draft.d.push(n);draft.d.sort();render()}
+  else if(a==="hd"){const n=+v,i=draft.d.indexOf(n);if(i>=0)draft.d.splice(i,1);else draft.d.push(n);draft.d.sort();render()}
   else if(a==="savesetup"){db.setup={e:draft.e,d:draft.d.slice()};view="day";sel=null;const c=db.checks[today];if(c&&c.v!=="Pain"){c.setup=db.setup;queue(today)}save();link();render();scrollTo(0,0)}
   else if(a==="setup"){draft={e:db.setup.e,d:db.setup.d.slice(),none:!db.setup.e};view="setup";render();scrollTo(0,0)}
   else if(a==="cancel"){view="day";render();scrollTo(0,0)}
