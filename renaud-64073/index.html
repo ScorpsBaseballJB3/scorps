@@ -47,7 +47,7 @@ p{margin:0}.mut{color:var(--muted);font-size:15px}
 .stop{border:2px solid var(--pain);background:#2a1016}.stop h2{color:#ff8f92}
 </style></head><body><div class="wrap"><header><img src="../src/logo.png" alt="Scorpions logo"><div><div class="brand">Arm Care</div><h1>JJ Renaud</h1></div></header><main id="app" class="wrap" style="width:100%"></main></div>
 <noscript>Turn on JavaScript to see your arm care.</noscript>
-<script src="jj.js?v=3"></script>
+<script src="jj.js?v=4"></script>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),E=JJ.esc,app=$("app"),K="jj-armcare",PH="+14015332058";
@@ -67,7 +67,7 @@ const plan=d=>JJ.day(d,db.setup,cur().step,feelOf(d)||"Good");
 const keys=p=>p.blocks.flatMap((b,i)=>b.items.map(x=>i+x.id));
 /* ---- saving to Coach ---- */
 function queue(d){const c=db.checks[d];if(!c)return;c.u=1;save();clearTimeout(timer);timer=setTimeout(flush,2500)}
-function body(d){const c=db.checks[d],ks=keys(JJ.day(d,c.setup||db.setup,c.step,c.v)),dn=(db.done[d]||[]).filter(k=>ks.includes(k)).length;return JSON.stringify(JJ.row(d,{v:c.v,w:c.w,n:c.n,step:c.step,setup:c.setup||db.setup,done:c.v==="Pain"?0:dn,tot:c.v==="Pain"?0:ks.length}))}
+function body(d){const c=db.checks[d],ks=keys(JJ.day(d,c.setup||db.setup,c.step,c.v)),ok=db.done[d]||[],dn=ks.filter(k=>ok.includes(k)).length;return JSON.stringify(JJ.row(d,{v:c.v,w:c.w,n:c.n,step:c.step,setup:c.setup||db.setup,done:c.v==="Pain"?0:dn,tot:c.v==="Pain"?0:ks.length,left:c.v==="Pain"?[]:ks.filter(k=>!ok.includes(k))}))}
 let busy=false;
 async function flush(){clearTimeout(timer);if(busy)return;busy=true;try{for(const d of Object.keys(db.checks).filter(k=>db.checks[k].u).sort()){const b=body(d);await fetch(JJ.LOG,{method:"POST",mode:"no-cors",keepalive:true,headers:{"Content-Type":"text/plain;charset=utf-8"},body:b});if(body(d)===b){delete db.checks[d].u;save()}}}catch(e){}busy=false}
 async function pull(){try{const r=await fetch(JJ.LOG+"?mine=jjrenaud"),j=await r.json(),c=(j.pens||[]).find(x=>x.date==="ctl");const n=c&&c.p&&!Array.isArray(c.p)?{s:c.p.s||{},c:c.p.c||[]}:{s:{},c:[]};if(JSON.stringify(n)!==JSON.stringify(db.ctl)){db.ctl=n;save();if(view==="day")render()}return true}catch(e){return false}}

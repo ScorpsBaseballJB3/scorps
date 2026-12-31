@@ -86,9 +86,9 @@ const AMT=["1 less move on full days","Starting amount","1 extra set on 2 moves,
 function hold(checks,ctl){const d=Object.keys(checks).filter(k=>checks[k].v==="Pain").sort().pop();if(!d)return null;const key=d+"#"+(checks[d].n||1);return ((ctl&&ctl.c)||[]).includes(key)?null:{d,key,where:checks[d].w||""}}
 const b2b=h=>h.filter(d=>h.includes((d+1)%7)).map(d=>DL[d]+" and "+DL[(d+1)%7]);
 /* ---- row text saved in the sheet ---- */
-const enc=o=>[o.v+(o.w?" ("+o.w+")":"")+(o.v==="Pain"?" #"+(o.n||1):""),"Step "+o.step,"Done "+o.done+"/"+o.tot,"Hard "+o.setup.d.map(d=>DN[d]).join(" "),"Has "+([...o.setup.e].map(k=>EQ[k]).join(", ")||"nothing")].join(" | ");
+const enc=o=>[o.v+(o.w?" ("+o.w+")":"")+(o.v==="Pain"?" #"+(o.n||1):""),"Step "+o.step,"Done "+o.done+"/"+o.tot,"Hard "+o.setup.d.map(d=>DN[d]).join(" "),"Has "+([...o.setup.e].map(k=>EQ[k]).join(", ")||"nothing"),...(o.left&&o.left.length?["Left "+o.left.join(" ")]:[])].join(" | ");
 function dec(t){const p=String(t).split(" | "),a=/^(Good|Tired|Sore|Pain)(?: \(([^)]*)\))?(?: #(\d+))?/.exec(p[0]||"");if(!a||p.length<5)return null;const dn=/Done (\d+)\/(\d+)/.exec(p[2])||[0,0,0];
-  return {v:a[1],w:a[2]||"",n:+a[3]||1,step:+p[1].slice(5),done:+dn[1],tot:+dn[2],setup:{d:p[3].slice(5).split(" ").map(x=>DN.indexOf(x)).filter(x=>x>=0),e:Object.keys(EQ).filter(k=>p[4].includes(EQ[k])).join("")}}}
+  return {v:a[1],w:a[2]||"",n:+a[3]||1,step:+p[1].slice(5),done:+dn[1],tot:+dn[2],left:p[5]&&p[5].startsWith("Left ")?p[5].slice(5).split(" ").filter(k=>M[k.slice(1)]):[],setup:{d:p[3].slice(5).split(" ").map(x=>DN.indexOf(x)).filter(x=>x>=0),e:Object.keys(EQ).filter(k=>p[4].includes(EQ[k])).join("")}}}
 const NUM={Good:[10,1,1],Tired:[7,1,2],Sore:[5,1,3],Pain:[2,4,4]};
 /* date is saved as JJ27-01-03 so his rows never mix into the Scorps Throwing session list */
 const row=(d,o)=>({player:WHO,date:"JJ"+d.slice(2),when:"before",a:NUM[o.v][0],p:NUM[o.v][1],s:NUM[o.v][2],where:enc(o)});
