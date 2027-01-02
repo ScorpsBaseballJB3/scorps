@@ -279,7 +279,8 @@ D.weeks.flatMap(w=>w.days).forEach(dy=>{if(!LIGHT_DAYS.includes(dy.d))return;dy.
     dr.forEach(i=>{if(i.eff)i.eff="60–70%";if(i.k==="rev"&&i.r&&/^(kg|1000|32)/.test(String(i.r[0][1]))){const alt=String(i.r[i.r.length-1][1]).split("x").pop();i.r=i.r.map(z=>[z[0],alt])}});
     net=net.slice(0,1);net.forEach(i=>{i.n="Net throws";i.k="net";i.txt="8–10 throws";i.eff="Build to 75%";i.note="90 ft into the net · easy, build to 75%"});
     dr=dr.filter(i=>i.k!=="nbox");
-    if(!isC&&dr.length<5){const have=dr.map(i=>i.k),last=dr[dr.length-1];const k=["step","rock","f8","drop","sbh","hop","ww","roll"].find(z=>G[z]&&!have.includes(z));if(k&&last)dr.push({n:G[k].name,r:last.r?last.r.map(z=>z.slice()):undefined,k,eff:"60–70%"})}
+    if(!isC&&dr.length<5){const have=dr.map(i=>i.k),last=dr[dr.length-1];const k=["ww","step","rock","f8","drop","sbh","hop","roll"].find(z=>(G[z]||D.guide[z])&&!have.includes(z));if(k&&last)dr.push({n:(G[k]||D.guide[k]).name,r:last.r?last.r.map(z=>z.slice()):undefined,k,eff:"60–70%"})}
+    if(!isC){const w=dr.findIndex(i=>i.k==="ww");if(w>-1)dr.push(dr.splice(w,1)[0])}
     b.items=dr.concat(net);
   })});
 render();
