@@ -270,5 +270,15 @@ function loadBoard(){
 }
 Showdown.flush();td.hidden=true; // Top Dog paused + hidden (Dec 28)
 rfResend();penFetch();
+// Jan 2 light Saturday (coach): label stays Moderate; 5 drills + net throws, effort 60–70%, no heavy ball on reverse throws
+const LIGHT_DAYS=["2027-01-02"];
+D.weeks.flatMap(w=>w.days).forEach(dy=>{if(!LIGHT_DAYS.includes(dy.d))return;dy.eff=65;dy.effl="60–70%";
+  (dy.blocks||[]).forEach(b=>{if(!/^Throwing/.test(b.t))return;
+    let net=b.items.filter(i=>/^Net throws|^Long toss/.test(i.n)),dr=b.items.filter(i=>!/^Net throws|^Long toss/.test(i.n)&&i.k!=="ofo");
+    while(dr.length>5){let j=-1;for(let q=dr.length-1;q>=0;q--){const x=dr[q];if(!x.pick&&x.k!=="nbox"&&x.k!=="rev"){j=q;break}}if(j<0)break;dr.splice(j,1)}
+    dr.forEach(i=>{if(i.eff)i.eff="60–70%";if(i.k==="rev"&&i.r&&/^(kg|1000|32)/.test(String(i.r[0][1]))){const alt=String(i.r[i.r.length-1][1]).split("x").pop();i.r=i.r.map(z=>[z[0],alt])}});
+    net=net.slice(0,1);net.forEach(i=>{i.n="Net throws";i.k="net";i.txt="8–10 throws";i.eff="Build to 75%";i.note="90 ft into the net · easy, build to 75%"});
+    const ni=b.items.findIndex(i=>/^Net throws|^Long toss/.test(i.n));b.items=dr.filter(i=>i.k!=="nbox").concat(net,dr.filter(i=>i.k==="nbox"));
+  })});
 render();
 })();
