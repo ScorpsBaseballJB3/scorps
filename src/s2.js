@@ -283,5 +283,18 @@ D.weeks.flatMap(w=>w.days).forEach(dy=>{if(!LIGHT_DAYS.includes(dy.d))return;dy.
     if(!isC){const w=dr.findIndex(i=>i.k==="ww");if(w>-1)dr.push(dr.splice(w,1)[0])}
     b.items=dr.concat(net);
   })});
+// Jan 2 (coach): walking windups are always the last plyo drill for pitchers (before net throws/9-box/bullpen), from Jan 2 on
+D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d<"2027-01-02"||isC)return;
+  (dy.blocks||[]).forEach(b=>{if(!/^Throwing/.test(b.t))return;const it=b.items,isP=i=>PICK7.includes(i.k);
+    if(!it.some(isP))return;
+    let w=it.findIndex(i=>i.k==="ww");
+    if(w<0){let j=-1;for(let q=it.length-1;q>=0;q--)if(isP(it[q])&&!it[q].pick){j=q;break}
+      if(j>-1){const o=it[j];it[j]={...o,n:gd("ww").name,k:"ww"};delete it[j].pick;w=j}
+      else{let L=-1;it.forEach((i,q)=>{if(isP(i))L=q});const o=it[L];it.splice(L+1,0,{n:gd("ww").name,r:o.r?o.r.map(z=>z.slice()):undefined,k:"ww",eff:o.eff});w=L+1}}
+    if(it[w].pick){const pk=it[w].pick;let o=-1;for(let q=it.length-1;q>=0;q--)if(isP(it[q])&&q!==w){o=q;break}
+      if(o>-1){it[o].pick={...pk,def:it[o].k};delete it[w].pick}}
+    it.forEach(i=>{if(i.pick&&i.pick.opt){i.pick.opt=i.pick.opt.filter(k=>k!=="ww");if(!i.pick.opt.includes(i.k))i.pick.opt.push(i.k)}});
+    const x=it.splice(w,1)[0];let L=-1;it.forEach((i,q)=>{if(isP(i))L=q});it.splice(L+1,0,x);
+  })});
 render();
 })();
