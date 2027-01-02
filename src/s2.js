@@ -296,5 +296,7 @@ D.weeks.flatMap(w=>w.days).forEach(dy=>{if(dy.d<"2027-01-02"||isC)return;
     it.forEach(i=>{if(i.pick&&i.pick.opt){i.pick.opt=i.pick.opt.filter(k=>k!=="ww");if(!i.pick.opt.includes(i.k))i.pick.opt.push(i.k)}});
     const x=it.splice(w,1)[0];let L=-1;it.forEach((i,q)=>{if(isP(i))L=q});it.splice(L+1,0,x);
   })});
+// Jan 2: Campion reverse throws = his 1000 g teal or 700 g maroon, every day
+if(D.last==="Campion")D.weeks.flatMap(w=>w.days).forEach(dy=>(dy.blocks||[]).forEach(b=>b.items.forEach(i=>{if(i.k==="rev"&&i.r){i.r=i.r.map(z=>[z[0],"rv"]);i.note="2 sets. Teal 1000 g or maroon 700 g, your call."}})));
 render();
 })();
